@@ -32,6 +32,8 @@
   --md-sys-color-surface:#FEF7FF;
   --md-sys-color-on-surface:#1D1B20;
   --md-sys-color-on-surface-variant:#49454F;
+  --md-sys-color-surface-bright:#FEF7FF;
+  --md-sys-color-surface-dim:#DED8E1;
   --md-sys-color-surface-container-lowest:#FFFFFF;
   --md-sys-color-surface-container-low:#F7F2FA;
   --md-sys-color-surface-container:#F3EDF7;
@@ -88,6 +90,8 @@
     --md-sys-color-surface:#141218;
     --md-sys-color-on-surface:#E6E0E9;
     --md-sys-color-on-surface-variant:#CAC4D0;
+    --md-sys-color-surface-bright:#3B383E;
+    --md-sys-color-surface-dim:#141218;
     --md-sys-color-surface-container-lowest:#0F0D13;
     --md-sys-color-surface-container-low:#1D1B20;
     --md-sys-color-surface-container:#211F26;
@@ -500,6 +504,99 @@ html{color-scheme:light dark}
 .hidden{display:none !important}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .footer{text-align:center;padding:24px;font-size:12px}
+
+/* ================= M3 Expressive layout layer ================= */
+body{background:var(--md-sys-color-surface-container);font-variation-settings:normal}
+.num{font-variation-settings:"ROND" 100}
+.emph{font-weight:600 !important}
+/* Flexible app bar */
+.topbar{background:var(--md-sys-color-surface-container);height:64px}
+.topbar.scrolled{background:var(--md-sys-color-surface-container-high)}
+.topbar .title{opacity:0;transform:translateY(6px);transition:opacity .2s,transform .35s var(--md-sys-motion-spring-fast-spatial);font-weight:500}
+.topbar.collapsed .title,.topbar.always .title{opacity:1;transform:none}
+.flex-title{width:100%;max-width:1280px;margin:0 auto;padding:12px 20px 20px}
+.flex-title h1{margin:0;font-size:45px;line-height:52px;font-weight:600;letter-spacing:-.25px}
+.flex-title p{margin:6px 0 0;font-size:16px;line-height:24px;color:var(--md-sys-color-on-surface-variant)}
+@media (max-width:600px){.flex-title h1{font-size:36px;line-height:44px}}
+.wrap{padding-top:0}
+/* Containers */
+.panel{background:var(--md-sys-color-surface-bright);border-radius:28px;padding:20px}
+.panel.primary{background:var(--md-sys-color-primary-container);color:var(--md-sys-color-on-primary-container)}
+.sh{font-size:14px;line-height:20px;font-weight:600;color:var(--md-sys-color-primary);padding:20px 16px 8px}
+/* Segmented list (Android 16 style) */
+.group{display:flex;flex-direction:column;gap:2px}
+.item{display:flex;align-items:center;gap:16px;min-height:72px;padding:12px 16px 12px 16px;background:var(--md-sys-color-surface-bright);
+  border-radius:4px;border:none;font:inherit;color:inherit;text-align:left;width:100%;
+  transition:border-radius .35s var(--md-sys-motion-spring-fast-spatial)}
+.group>.item:first-child{border-top-left-radius:24px;border-top-right-radius:24px}
+.group>.item:last-child{border-bottom-left-radius:24px;border-bottom-right-radius:24px}
+button.item{cursor:pointer}
+button.item:active{border-radius:24px}
+.item .txt{flex:1;min-width:0}
+.item .t{font-size:16px;line-height:24px;font-weight:500}
+.item .st{font-size:14px;line-height:20px;color:var(--md-sys-color-on-surface-variant)}
+.item .lead{width:40px;height:40px;border-radius:50%;flex:none;display:grid;place-items:center;
+  background:var(--md-sys-color-primary-container);color:var(--md-sys-color-on-primary-container)}
+.item .lead.big{width:56px;height:56px}
+.item .lead.big .msr{font-size:28px}
+.item .lead.t2{background:var(--md-sys-color-tertiary-container);color:var(--md-sys-color-on-tertiary-container)}
+.item .lead.t3{background:var(--md-sys-color-secondary-container);color:var(--md-sys-color-on-secondary-container)}
+.item .trail{color:var(--md-sys-color-on-surface-variant)}
+/* Home hero */
+.hero2{display:grid;grid-template-columns:1fr auto;align-items:center;gap:16px;padding:28px;border-radius:28px;overflow:hidden;
+  background:var(--md-sys-color-primary-container);color:var(--md-sys-color-on-primary-container)}
+.hero2 h2{margin:0;font-size:32px;line-height:40px;font-weight:600}
+.hero2 p{margin:8px 0 0;opacity:.85}
+.hero-shape{width:132px;height:132px;display:grid;place-items:center;background:var(--md-sys-color-primary);color:var(--md-sys-color-on-primary);
+  clip-path:var(--shape-cookie12);animation:spin 24s linear infinite}
+.hero-shape span{font-size:56px;font-weight:800;animation:spin 24s linear infinite reverse;font-variation-settings:"ROND" 100}
+@media (max-width:520px){.hero2{grid-template-columns:1fr;justify-items:start}.hero-shape{width:96px;height:96px;grid-row:1}.hero-shape span{font-size:40px}}
+.home{max-width:720px;margin:0 auto}
+/* Host */
+.stage{background:var(--md-sys-color-surface-bright);border-radius:28px}
+.ball-bg{background:var(--md-sys-color-secondary-container);animation:none;width:100%;height:100%;
+  clip-path:var(--bgshape,var(--shape-cookie12));transition:clip-path 1s var(--md-sys-motion-spring-slow-spatial),background .3s}
+.ball{border-radius:0;clip-path:var(--ballshape,var(--shape-circle));width:78%;
+  transition:clip-path .9s var(--md-sys-motion-spring-slow-spatial),background .3s,transform .6s var(--md-sys-motion-spring-slow-spatial)}
+.ball .num,.ball .letter{font-variation-settings:"ROND" 100}
+.ball .letter{font-weight:700}
+.ball.rolling{clip-path:var(--shape-gem);animation:shake .14s linear infinite}
+@keyframes pop{0%{transform:scale(.6) rotate(-20deg)}100%{transform:none}}
+.mini{border-radius:50%;background:var(--md-sys-color-surface-container-high);color:var(--md-sys-color-on-surface);font-weight:600}
+.mini:nth-child(1){background:var(--md-sys-color-tertiary-container);color:var(--md-sys-color-on-tertiary-container);border-radius:14px}
+.ftb .bar{background:var(--md-sys-color-primary-container);box-shadow:var(--elev-2)}
+.ftb .bar .icon-btn{color:var(--md-sys-color-on-primary-container)}
+.ftb .fab{box-shadow:var(--elev-2)}
+.side{gap:0}
+.board{gap:3px}
+.board .bl{border-radius:50%;background:var(--md-sys-color-primary-container);color:var(--md-sys-color-on-primary-container);font-weight:700}
+.board .c{background:var(--md-sys-color-surface-container);color:var(--md-sys-color-on-surface-variant);font-weight:500}
+.board .c.on{background:var(--md-sys-color-primary);color:var(--md-sys-color-on-primary);border-radius:12px;font-weight:600}
+.board .c.latest{background:var(--md-sys-color-tertiary);color:var(--md-sys-color-on-tertiary);border-radius:12px}
+.roomcode{font-weight:700;letter-spacing:8px;font-variation-settings:"ROND" 100}
+.status-dot.ok{background:var(--md-sys-color-primary);box-shadow:0 0 0 4px color-mix(in srgb,var(--md-sys-color-primary) 22%,transparent)}
+.status-dot.wait{background:var(--md-sys-color-tertiary)}
+/* Join */
+.join-panel{display:flex;flex-direction:column;gap:12px;--bgfield:var(--md-sys-color-surface-bright)}
+.field input{border-radius:4px}
+/* Participant */
+.now{background:var(--md-sys-color-surface-bright);border-radius:28px}
+.now .nball{clip-path:var(--shape-cookie12)}
+.now .nball b,.now .nball small{font-variation-settings:"ROND" 100}
+.bcard{background:var(--md-sys-color-surface-bright);border-radius:32px;gap:6px;padding:14px}
+.bcard .h{color:var(--md-sys-color-primary);font-weight:700;font-variation-settings:"ROND" 100}
+.cell{background:var(--md-sys-color-surface-container);border-radius:16px;font-weight:600;font-variation-settings:"ROND" 100}
+.cell.open{border-radius:50%}
+.cell.free{clip-path:var(--shape-sunny);background:var(--md-sys-color-tertiary)}
+.cell.line{clip-path:var(--shape-cookie);background:var(--md-sys-color-tertiary-container)}
+.chip.assist{background:var(--md-sys-color-surface-bright);box-shadow:none}
+/* Sheets / misc */
+.sheet{background:var(--md-sys-color-surface-container-low)}
+.track{background:var(--md-sys-color-surface-bright)}
+.bgm-fab{background:var(--md-sys-color-tertiary-container);border-radius:16px}
+.bgm-fab.playing{animation:none;border-radius:50%}
+.card.outlined{background:var(--md-sys-color-surface-bright);box-shadow:none}
+.celebrate .burst{clip-path:var(--shape-sunny)}
 </style>
 </head>
 <body>
@@ -511,45 +608,43 @@ html{color-scheme:light dark}
     <button class="icon-btn ripple" data-act="theme" title="テーマ"><span class="msr">palette</span></button>
     <button class="icon-btn ripple" data-act="bgm" title="BGM"><span class="msr">music_note</span></button>
   </header>
-  <main class="wrap">
-    <div class="hero">
-      <div class="logo" aria-hidden="true"><span>B</span><span>I</span><span>N</span><span>G</span><span>O</span></div>
-      <h1 class="display-medium emph" style="margin:0">ビンゴしよう</h1>
-      <p class="body-large muted" style="margin:0">モードを選んでスタート</p>
+  <div class="flex-title"><h1>BINGO</h1><p>みんなで遊べるビンゴ</p></div>
+  <main class="wrap home">
+    <div class="hero2">
+      <div>
+        <h2>ビンゴしよう</h2>
+        <p class="body-large">1〜75 の数字で遊ぶ定番ゲーム。スマホを配って遊ぶことも、紙のカードで遊ぶこともできます。</p>
+      </div>
+      <div class="hero-shape" aria-hidden="true"><span>75</span></div>
     </div>
-    <div class="modes">
-      <button class="mode m1 ripple" data-go="online-host">
-        <div class="ic"><span class="msr">cast</span></div>
-        <div>
-          <div class="headline-small emph">オンライン・ホスト</div>
-          <div class="body-medium" style="opacity:.85;margin-top:6px">抽選して大画面に表示。参加者のカードへ自動で配信します。</div>
-        </div>
-        <div class="go"><span class="msr">arrow_forward</span></div>
+    <div class="sh">オンライン</div>
+    <div class="group">
+      <button class="item ripple" data-go="online-host">
+        <span class="lead big"><span class="msr">cast</span></span>
+        <span class="txt"><span class="t" style="display:block">ホストになる</span><span class="st">抽選して大画面に表示。参加者のカードに自動で配信</span></span>
+        <span class="msr trail">chevron_right</span>
       </button>
-      <button class="mode m2 ripple" data-go="online-join">
-        <div class="ic"><span class="msr">smartphone</span></div>
-        <div>
-          <div class="headline-small emph">オンライン・参加</div>
-          <div class="body-medium" style="opacity:.85;margin-top:6px">ルームコードで参加。当たった数字が自動で開きます。</div>
-        </div>
-        <div class="go"><span class="msr">arrow_forward</span></div>
-      </button>
-      <button class="mode m3 ripple" data-go="offline">
-        <div class="ic"><span class="msr">casino</span></div>
-        <div>
-          <div class="headline-small emph">オフライン</div>
-          <div class="body-medium" style="opacity:.85;margin-top:6px">数字を抽選して表示するだけ。紙のカードで遊ぶとき向け。</div>
-        </div>
-        <div class="go"><span class="msr">arrow_forward</span></div>
+      <button class="item ripple" data-go="online-join">
+        <span class="lead big t2"><span class="msr">qr_code_scanner</span></span>
+        <span class="txt"><span class="t" style="display:block">参加する</span><span class="st">ルームコードで参加。当たった数字は自動で開く</span></span>
+        <span class="msr trail">chevron_right</span>
       </button>
     </div>
-    <p class="footer muted">1〜75 / B:1-15 I:16-30 N:31-45 G:46-60 O:61-75</p>
+    <div class="sh">オフライン</div>
+    <div class="group">
+      <button class="item ripple" data-go="offline">
+        <span class="lead big t3"><span class="msr">casino</span></span>
+        <span class="txt"><span class="t" style="display:block">抽選機として使う</span><span class="st">数字を表示するだけ。紙のカード向け</span></span>
+        <span class="msr trail">chevron_right</span>
+      </button>
+    </div>
+    <p class="footer muted">B 1–15 · I 16–30 · N 31–45 · G 46–60 · O 61–75</p>
   </main>
 </section>
 
 <!-- ===================== HOST (online + offline) ===================== -->
 <section class="screen" id="scr-host">
-  <header class="topbar">
+  <header class="topbar always">
     <button class="icon-btn ripple" data-act="home" title="戻る"><span class="msr">arrow_back</span></button>
     <div class="title" id="hostTitle">オフライン</div>
     <button class="icon-btn ripple" data-act="theme" title="テーマ"><span class="msr">palette</span></button>
@@ -585,7 +680,7 @@ html{color-scheme:light dark}
       </div>
 
       <div class="side">
-        <div class="card filled roomcard hidden" id="roomCard" style="background:var(--md-sys-color-primary-container);color:var(--md-sys-color-on-primary-container)">
+        <div class="panel primary roomcard hidden" id="roomCard" style="margin-bottom:8px">
           <div class="row"><span class="status-dot wait" id="hostDot"></span><span class="label-large" id="hostStatus">ルーム作成中…</span></div>
           <div class="label-medium" style="opacity:.8">ルームコード</div>
           <div class="row">
@@ -599,27 +694,28 @@ html{color-scheme:light dark}
           </div>
         </div>
 
-        <div class="card outlined">
+        <div class="sh">抽選履歴</div>
+        <div class="panel">
           <div class="row" style="margin-bottom:12px">
-            <span class="title-medium">抽選履歴</span><span class="spacer"></span>
+            <span class="title-medium" id="histHead">出た数字</span><span class="spacer"></span>
             <span class="label-medium muted" id="remainTxt">残り 75</span>
           </div>
           <div class="board" id="board"></div>
         </div>
 
-        <div class="card outlined hidden" id="winnersCard">
-          <div class="row" style="margin-bottom:12px"><span class="msr" style="color:var(--md-sys-color-tertiary)">emoji_events</span><span class="title-medium">ビンゴ・リーチ</span></div>
-          <div class="list" id="winners"></div>
+        <div class="hidden" id="winnersCard">
+          <div class="sh">ビンゴ・リーチ</div>
+          <div class="group" id="winners"></div>
         </div>
 
-        <div class="card outlined">
-          <div class="row" style="margin-bottom:4px"><span class="title-medium">設定</span></div>
-          <div class="bgm-row"><div class="grow"><div class="body-large">抽選演出</div><div class="body-medium muted">ルーレットのように数字が回る</div></div>
-            <label class="switch"><input type="checkbox" id="optAnim" checked><span class="track"></span><span class="thumb"></span></label></div>
-          <div class="bgm-row"><div class="grow"><div class="body-large">効果音</div><div class="body-medium muted">ドラムロールと決定音</div></div>
-            <label class="switch"><input type="checkbox" id="optSfx" checked><span class="track"></span><span class="thumb"></span></label></div>
-          <div class="bgm-row"><div class="grow"><div class="body-large">読み上げ</div><div class="body-medium muted">「B の 5」のように音声で</div></div>
-            <label class="switch"><input type="checkbox" id="optVoice"><span class="track"></span><span class="thumb"></span></label></div>
+        <div class="sh">設定</div>
+        <div class="group">
+          <label class="item"><span class="lead"><span class="msr">animation</span></span><span class="txt"><span class="t" style="display:block">抽選演出</span><span class="st">数字がルーレットのように回る</span></span>
+            <span class="switch"><input type="checkbox" id="optAnim" checked><span class="track"></span><span class="thumb"></span></span></label>
+          <label class="item"><span class="lead"><span class="msr">graphic_eq</span></span><span class="txt"><span class="t" style="display:block">効果音</span><span class="st">ドラムロールと決定音</span></span>
+            <span class="switch"><input type="checkbox" id="optSfx" checked><span class="track"></span><span class="thumb"></span></span></label>
+          <label class="item"><span class="lead"><span class="msr">record_voice_over</span></span><span class="txt"><span class="t" style="display:block">読み上げ</span><span class="st">「B の 5」のように音声で</span></span>
+            <span class="switch"><input type="checkbox" id="optVoice"><span class="track"></span><span class="thumb"></span></span></label>
         </div>
       </div>
     </div>
@@ -634,10 +730,9 @@ html{color-scheme:light dark}
     <button class="icon-btn ripple" data-act="theme" title="テーマ"><span class="msr">palette</span></button>
     <button class="icon-btn ripple" data-act="bgm" title="BGM"><span class="msr">music_note</span></button>
   </header>
-  <main class="wrap" style="max-width:480px">
-    <div class="card filled" style="--bgfield:var(--md-sys-color-surface-container-highest);display:flex;flex-direction:column;gap:12px;margin-top:16px">
-      <div style="width:72px;height:72px;display:grid;place-items:center;background:var(--md-sys-color-tertiary);color:var(--md-sys-color-on-tertiary);clip-path:var(--shape-flower);margin:0 auto 8px"><span class="msr" style="font-size:36px">login</span></div>
-      <div class="headline-small emph" style="text-align:center">ルームコードを入力</div>
+  <div class="flex-title" style="max-width:520px"><h1>ルームに参加</h1><p>ホストの画面に表示されたコードを入力</p></div>
+  <main class="wrap" style="max-width:520px">
+    <div class="panel join-panel">
       <div class="field code"><input id="inCode" maxlength="6" placeholder=" " autocomplete="off" autocapitalize="characters" aria-label="コード"><label for="inCode">コード</label></div>
       <div class="field"><input id="inName" maxlength="20" placeholder=" " autocomplete="nickname"><label for="inName">ニックネーム</label></div>
       <button class="btn filled md ripple" id="btnJoin" style="margin-top:8px"><span class="msr">sports_esports</span>参加する</button>
@@ -648,7 +743,7 @@ html{color-scheme:light dark}
 
 <!-- ===================== PLAY ===================== -->
 <section class="screen" id="scr-play">
-  <header class="topbar">
+  <header class="topbar always">
     <button class="icon-btn ripple" data-act="leave" title="退出"><span class="msr">arrow_back</span></button>
     <div class="title" id="playTitle">BINGO</div>
     <button class="icon-btn ripple" data-act="theme" title="テーマ"><span class="msr">palette</span></button>
@@ -775,10 +870,14 @@ const SHAPES={
   burst:  polarShape(t=>1+.13*Math.cos(12*t)),                      // Sunny / soft burst
   gem:    polarShape(t=>1/Math.pow(Math.pow(Math.abs(Math.cos(t)),3)+Math.pow(Math.abs(Math.sin(t)),3),1/3)*.9), // rounded square
   pill:   polarShape(t=>1+.05*Math.cos(2*t)),
+  cookie12: polarShape(t=>1+.045*Math.cos(12*t)),
+  sunny:  polarShape(t=>1+.09*Math.cos(8*t)),
+  soft4:  polarShape(t=>1+.12*Math.cos(4*t)),
   circle: polarShape(()=>1),
 };
 Object.entries(SHAPES).forEach(([k,v])=>document.documentElement.style.setProperty("--shape-"+k,v));
-const BG_SEQ=["cookie","flower","burst","clover","gem","cookie"];
+const BG_SEQ=["cookie12","sunny","cookie","soft4","sunny","cookie12"];
+const BALL_SEQ=["circle","cookie12","soft4","gem","cookie","circle"];
 
 /* ---- Persisted settings ---- */
 const store={ get(k,d){ try{ const v=localStorage.getItem("bingo.opt."+k); return v==null?d:JSON.parse(v);}catch{return d;} }, set(k,v){ try{localStorage.setItem("bingo.opt."+k,JSON.stringify(v));}catch{} } };
@@ -808,7 +907,7 @@ document.addEventListener("pointerdown", e=>{
   el.appendChild(s); setTimeout(()=>s.remove(),600);
 });
 // Top bar elevation on scroll
-addEventListener("scroll",()=>$$(".topbar").forEach(t=>t.classList.toggle("scrolled",scrollY>4)),{passive:true});
+addEventListener("scroll",()=>$$(".topbar").forEach(t=>{ t.classList.toggle("scrolled",scrollY>4); t.classList.toggle("collapsed",scrollY>56); }),{passive:true});
 
 let snackT;
 function snack(msg,ms=2800){ const s=$("#snack"); s.textContent=msg; s.classList.add("show"); clearTimeout(snackT); snackT=setTimeout(()=>s.classList.remove("show"),ms); }
@@ -1070,6 +1169,7 @@ function renderHost(initial){
   $("#btnReset").disabled = !d.length;
   $("#remainTxt").textContent = `残り ${75-d.length}`;
   $("#ballBg").style.setProperty("--bgshape", `var(--shape-${BG_SEQ[d.length%BG_SEQ.length]})`);
+  $("#ball").style.setProperty("--ballshape", d.length?`var(--shape-${BALL_SEQ[d.length%BALL_SEQ.length]})`:"var(--shape-circle)");
   renderWavy(d.length/75);
   renderWinners();
 }
@@ -1170,9 +1270,9 @@ function onHostMsg(conn,msg){
 function updatePlayers(){ $("#playersCount").textContent=host.conns.size; }
 function renderWinners(){
   const arr=[...host.winners.values()].sort((a,b)=>(b.bingo-a.bingo)||((a.at??999)-(b.at??999))||(b.reach-a.reach));
-  $("#winners").innerHTML = arr.length? arr.map(w=>`<div class="li"><div class="lead" style="${w.bingo?"background:var(--md-sys-color-tertiary);color:var(--md-sys-color-on-tertiary)":""}"><span class="msr">${w.bingo?"emoji_events":"bolt"}</span></div>
-     <div class="txt"><div class="body-large">${escapeHtml(w.name)}</div><div class="body-medium muted">${w.bingo?`ビンゴ ${w.bingo} 列${w.at?`(${w.at}個目)`:""}`:""} ${w.reach?`リーチ ${w.reach}`:""}</div></div></div>`).join("")
-     : `<div class="body-medium muted">まだいません</div>`;
+  $("#winners").innerHTML = arr.length? arr.map(w=>`<div class="item"><div class="lead ${w.bingo?"t2":""}"><span class="msr">${w.bingo?"emoji_events":"bolt"}</span></div>
+     <div class="txt"><div class="t">${escapeHtml(w.name)}</div><div class="st">${w.bingo?`ビンゴ ${w.bingo} 列${w.at?`(${w.at}個目)`:""}`:""} ${w.reach?`リーチ ${w.reach}`:""}</div></div></div>`).join("")
+     : `<div class="item"><div class="txt st">まだいません</div></div>`;
 }
 function broadcast(msg){ if(!host.online) return; host.conns.forEach(({conn})=>{ try{ if(conn.open) conn.send(msg); }catch{} }); }
 function stopHostNet(){ const p=host.peer; host.peer=null; if(p) p.destroy(); host.conns.clear(); toggleFs(false); releaseWake(); }
