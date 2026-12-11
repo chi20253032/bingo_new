@@ -209,7 +209,7 @@ body{
 input[type=range].slider{-webkit-appearance:none;appearance:none;width:100%;height:44px;background:transparent;cursor:pointer;
   --p:50%}
 input[type=range].slider::-webkit-slider-runnable-track{height:16px;border-radius:8px;
-  background:linear-gradient(90deg,var(--md-sys-color-primary) 0 calc(var(--p) - 6px),transparent calc(var(--p) - 6px) calc(var(--p) + 6px),var(--md-sys-color-secondary-container) calc(var(--p) + 6px))}
+  background:radial-gradient(circle at calc(100% - 6px) 50%,var(--md-sys-color-primary) 2px,transparent 2.5px),linear-gradient(90deg,var(--md-sys-color-primary) 0 calc(var(--p) - 6px),transparent calc(var(--p) - 6px) calc(var(--p) + 6px),var(--md-sys-color-secondary-container) calc(var(--p) + 6px))}
 input[type=range].slider::-webkit-slider-thumb{-webkit-appearance:none;width:4px;height:44px;margin-top:-14px;border-radius:2px;background:var(--md-sys-color-primary)}
 input[type=range].slider::-moz-range-track{height:16px;border-radius:8px;background:var(--md-sys-color-secondary-container)}
 input[type=range].slider::-moz-range-progress{height:16px;border-radius:8px 2px 2px 8px;background:var(--md-sys-color-primary)}
@@ -242,10 +242,12 @@ input[type=range].slider::-moz-range-thumb{width:4px;height:44px;border:none;bor
 
 /* Segmented / connected button group (M3E) */
 .seg{display:flex;gap:2px}
-.seg button{flex:1;font:inherit;font-size:14px;font-weight:500;height:48px;border:none;cursor:pointer;
+.seg button{flex:1 1 0;min-width:0;font:inherit;font-size:14px;font-weight:500;height:48px;border:none;cursor:pointer;
   background:var(--md-sys-color-secondary-container);color:var(--md-sys-color-on-secondary-container);
   border-radius:8px;display:flex;align-items:center;justify-content:center;gap:6px;
-  transition:border-radius .35s var(--md-sys-motion-spring-fast-spatial),background .2s}
+  transition:border-radius .35s var(--md-sys-motion-spring-fast-spatial),background .2s,flex-grow .35s var(--md-sys-motion-spring-fast-spatial)}
+.seg button:active{flex-grow:1.25;border-radius:12px}
+.seg button:not(.sel):hover{background:color-mix(in srgb,var(--md-sys-color-on-secondary-container) 8%,var(--md-sys-color-secondary-container))}
 .seg button:first-child{border-radius:24px 8px 8px 24px}
 .seg button:last-child{border-radius:8px 24px 24px 8px}
 .seg button.sel{background:var(--md-sys-color-primary);color:var(--md-sys-color-on-primary);border-radius:24px}
@@ -291,9 +293,9 @@ input[type=range].slider::-moz-range-thumb{width:4px;height:44px;border:none;bor
 .scrim.open{opacity:1;pointer-events:auto}
 .dialog{position:fixed;left:50%;top:50%;z-index:91;width:min(560px,calc(100vw - 48px));max-height:calc(100vh - 48px);overflow:auto;
   background:var(--md-sys-color-surface-container-high);border-radius:var(--md-sys-shape-corner-extra-large);padding:24px;
-  transform:translate(-50%,-50%) scale(.8);opacity:0;pointer-events:none;
-  transition:transform .45s var(--md-sys-motion-spring-default-spatial),opacity .2s}
-.dialog.open{transform:translate(-50%,-50%) scale(1);opacity:1;pointer-events:auto}
+  transform:translate(-50%,-50%) scale(.8);opacity:0;pointer-events:none;visibility:hidden;
+  transition:transform .45s var(--md-sys-motion-spring-default-spatial),opacity .2s,visibility 0s .45s}
+.dialog.open{visibility:visible;transition:transform .45s var(--md-sys-motion-spring-default-spatial),opacity .2s;transform:translate(-50%,-50%) scale(1);opacity:1;pointer-events:auto}
 .dialog .hd{display:flex;flex-direction:column;align-items:center;gap:16px;text-align:center;margin-bottom:16px}
 .dialog .hd .msr{color:var(--md-sys-color-secondary);font-size:28px}
 .dialog .actions{display:flex;justify-content:flex-end;gap:8px;margin-top:24px}
@@ -301,9 +303,10 @@ input[type=range].slider::-moz-range-thumb{width:4px;height:44px;border:none;bor
 /* Bottom sheet */
 .sheet{position:fixed;left:50%;bottom:0;z-index:91;width:min(640px,100vw);max-height:85vh;overflow:auto;
   background:var(--md-sys-color-surface-container-low);border-radius:28px 28px 0 0;padding:8px 24px calc(24px + env(safe-area-inset-bottom));
-  transform:translate(-50%,105%);transition:transform .5s var(--md-sys-motion-spring-default-spatial)}
-.sheet.open{transform:translate(-50%,0)}
-.sheet .handle{width:32px;height:4px;border-radius:2px;background:var(--md-sys-color-on-surface-variant);opacity:.4;margin:14px auto 18px}
+  transform:translate(-50%,105%);visibility:hidden;transition:transform .5s var(--md-sys-motion-spring-default-spatial),visibility 0s .5s;touch-action:pan-y}
+.sheet.open{transform:translate(-50%,var(--drag,0px));visibility:visible;transition:transform .5s var(--md-sys-motion-spring-default-spatial)}
+.sheet.dragging{transition:none}
+.sheet .handle{width:32px;height:4px;border-radius:2px;background:var(--md-sys-color-on-surface-variant) content-box;opacity:.4;box-sizing:content-box;border:solid transparent;border-width:14px 40px 18px;margin:0 auto 4px;cursor:grab}
 
 /* Snackbar */
 .snack{position:fixed;left:50%;bottom:24px;z-index:100;transform:translate(-50%,calc(100% + 40px));visibility:hidden;transition:visibility 0s .45s,transform .45s var(--md-sys-motion-spring-default-spatial) !important;min-width:288px;max-width:calc(100vw - 32px);
@@ -323,7 +326,7 @@ input[type=range].slider::-moz-range-thumb{width:4px;height:44px;border:none;bor
 .screen{display:none;min-height:100vh;flex-direction:column}
 .screen.active{display:flex;animation:screenIn .5s var(--md-sys-motion-spring-default-spatial)}
 @keyframes screenIn{from{opacity:0;transform:translateY(24px) scale(.98)}to{opacity:1;transform:none}}
-.wrap{width:100%;max-width:1280px;margin:0 auto;padding:8px 16px 32px}
+.wrap{width:100%;max-width:1280px;margin:0 auto;padding:8px 16px 104px}
 
 /* Home */
 .hero{display:flex;flex-direction:column;align-items:center;text-align:center;padding:24px 16px 8px;gap:8px}
@@ -445,6 +448,9 @@ input[type=range].slider::-moz-range-thumb{width:4px;height:44px;border:none;bor
 /* BGM */
 .bgm-row{display:flex;align-items:center;gap:16px;padding:12px 0}
 .bgm-row .grow{flex:1;min-width:0}
+.slider-wrap{position:relative;flex:1}
+.slider-val{position:absolute;bottom:46px;left:var(--p);transform:translateX(-50%) scale(0);transform-origin:bottom;min-width:48px;height:44px;padding:0 12px;border-radius:22px;display:grid;place-items:center;background:var(--md-sys-color-inverse-surface);color:var(--md-sys-color-inverse-on-surface);font-weight:500;font-size:14px;transition:transform .3s var(--md-sys-motion-spring-fast-spatial);pointer-events:none}
+.slider-wrap:active .slider-val,.slider-wrap:focus-within .slider-val{transform:translateX(-50%) scale(1)}
 .tracks{display:flex;flex-direction:column;gap:2px;margin:8px 0 16px}
 .track{display:flex;align-items:center;gap:16px;padding:12px 16px;border-radius:4px;background:var(--md-sys-color-surface-container-high);cursor:pointer;border:none;font:inherit;color:inherit;text-align:left;width:100%;
   transition:border-radius .35s var(--md-sys-motion-spring-fast-spatial),background .2s}
@@ -472,7 +478,8 @@ html{color-scheme:light dark}
 .ftb .bar{display:flex;align-items:center;gap:4px;height:64px;padding:0 8px;border-radius:32px;
   background:var(--md-sys-color-surface-container-high);box-shadow:var(--elev-3)}
 .ftb .bar .icon-btn{width:48px;height:48px;border-radius:24px}
-.ftb .bar .icon-btn:active{border-radius:14px}
+.ftb .bar .icon-btn{transition:width .35s var(--md-sys-motion-spring-fast-spatial),border-radius .35s var(--md-sys-motion-spring-fast-spatial),background .2s}
+.ftb .bar .icon-btn:not(:disabled):active{border-radius:14px;width:60px}
 .ftb .fab{height:80px;padding:0 28px 0 24px;border-radius:24px;font-size:20px;background:var(--md-sys-color-primary);color:var(--md-sys-color-on-primary)}
 .ftb .fab .msr{font-size:30px}
 .ftb .fab:active{border-radius:16px}
@@ -684,7 +691,7 @@ html{color-scheme:light dark}
   </div>
   <div class="bgm-row" style="margin-top:8px">
     <span class="msr muted">volume_down</span>
-    <input type="range" class="slider grow" id="bgmVol" min="0" max="100" value="50">
+    <div class="slider-wrap" id="volWrap"><input type="range" class="slider" id="bgmVol" min="0" max="100" value="50" aria-label="音量"><div class="slider-val" id="volVal">50</div></div>
     <span class="msr muted">volume_up</span>
   </div>
   <div class="bgm-row"><div class="grow"><div class="body-large">抽選中は音量を下げる</div><div class="body-medium muted">ドラムロールを聞きやすく</div></div>
@@ -702,7 +709,7 @@ html{color-scheme:light dark}
   <div class="seg" id="segVariant">
     <button data-v="tonal"><span class="msr">contrast</span>標準</button>
     <button data-v="vibrant"><span class="msr">bolt</span>ビビッド</button>
-    <button data-v="expressive"><span class="msr">auto_awesome</span>エクスプレッシブ</button>
+    <button data-v="expressive"><span class="msr">auto_awesome</span>Expressive</button>
   </div>
   <div class="title-medium section-label">モード</div>
   <div class="seg" id="segMode">
@@ -816,6 +823,14 @@ function confirmDlg(title,text,icon="help",yes="OK"){
 }
 function openOverlay(sel){ $("#scrim").classList.add("open"); $(sel).classList.add("open"); }
 function closeOverlays(){ $("#scrim").classList.remove("open"); $$(".dialog,.sheet").forEach(x=>x.classList.remove("open")); }
+$$(".sheet").forEach(sh=>{
+  let y0=null, dy=0;
+  sh.querySelector(".handle").addEventListener("click",closeOverlays);
+  sh.addEventListener("pointerdown",e=>{ if(sh.scrollTop>0 || e.target.closest("input,button,label,.slider-wrap")) return; y0=e.clientY; dy=0; sh.classList.add("dragging"); sh.setPointerCapture(e.pointerId); });
+  sh.addEventListener("pointermove",e=>{ if(y0==null) return; dy=Math.max(0,e.clientY-y0); sh.style.setProperty("--drag",dy+"px"); });
+  const end=()=>{ if(y0==null) return; y0=null; sh.classList.remove("dragging"); sh.style.setProperty("--drag","0px"); if(dy>90) closeOverlays(); };
+  sh.addEventListener("pointerup",end); sh.addEventListener("pointercancel",end);
+});
 $("#scrim").onclick=()=>{ if($("#dlg").classList.contains("open")) $("#dlgNo").click(); else closeOverlays(); };
 
 function show(id){ $$(".screen").forEach(s=>s.classList.toggle("active",s.id===id)); scrollTo(0,0); $("#bgmFab").classList.toggle("hidden", id==="scr-home"); }
@@ -885,7 +900,7 @@ const BUILTIN=[
 const bgm={ tracks:[...BUILTIN], sel:"pop", playing:false, timer:null, step:0, nextT:0, el:null, urls:[] };
 
 function setBgmVol(){
-  const v=$("#bgmVol").value/100; $("#bgmVol").style.setProperty("--p",v*100+"%");
+  const v=$("#bgmVol").value/100; $("#bgmVol").style.setProperty("--p",v*100+"%"); $("#volWrap").style.setProperty("--p",`calc(${v*100}% + ${(.5-v)*4}px)`); $("#volVal").textContent=Math.round(v*100);
   if(bgmGain) bgmGain.gain.setTargetAtTime(v*v*.9, actx.currentTime, .05);
   if(bgm.el) bgm.el.volume=v;
 }
@@ -945,6 +960,7 @@ function updateBgmUI(){
   $("#bgmPlay .msr").textContent = bgm.playing?"pause":"play_arrow";
   $("#bgmNow").textContent = bgm.playing? `再生中:${tr.name}` : "停止中";
   $$('[data-act="bgm"] .msr').forEach(i=>i.textContent = bgm.playing? "music_note":"music_off");
+  $$('.topbar [data-act="bgm"]').forEach(b=>b.classList.toggle("on",bgm.playing));
   $("#bgmFab").classList.toggle("playing",bgm.playing);
   $("#tracks").innerHTML = bgm.tracks.map(t=>`
     <button class="track ripple ${t.id===bgm.sel?"sel":""}" data-id="${t.id}">
