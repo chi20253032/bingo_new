@@ -842,6 +842,9 @@ const LET = "BINGO";
 const letterOf = n => LET[Math.floor((n-1)/15)];
 const shuffle = a => { for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]];} return a; };
 const PEER_PREFIX = "m3e-bingo-room-";
+const PROTO_V = 1; // docs/PROTOCOL.md
+const msgOut = m => Object.assign({v:PROTO_V}, m);
+const msgIn = d => { if(typeof d==="string"){ try{ return JSON.parse(d); }catch{ return null; } } return d; };
 
 /* ---- Smooth M3E shapes (same vertex count => morphable clip-paths) ---- */
 function polarShape(fn, pts=96){
@@ -1227,8 +1230,8 @@ function startHostNet(){
   p.on("open",()=>{ host.idRetry=0; setHostStatus("ok","ルーム公開中"); });
   makeQR();
   p.on("connection",conn=>{
-    conn.on("open",()=>{ host.conns.set(conn.peer,{conn,name:"?"}); conn.send({t:"sync",drawn:host.drawn}); updatePlayers(); });
-    conn.on("data",msg=>onHostMsg(conn,msg));
+    conn.on("open",()=>{ host.conns.set(conn.peer,{conn,name:"?"}); conn.send(msgOut({t:"sync",drawn:host.drawn})); updatePlayers(); });
+    conn.on("data",d=>onHostMsg(conn,msgIn(d)));
     conn.on("close",()=>{ host.conns.delete(conn.peer); updatePlayers(); });
     conn.on("error",()=>{ host.conns.delete(conn.peer); updatePlayers(); });
   });
@@ -1260,7 +1263,7 @@ function renderWinners(){
      <div class="txt"><div class="t">${escapeHtml(w.name)}</div><div class="st">${w.bingo?`ビンゴ ${w.bingo} 列${w.at?`(${w.at}個目)`:""}`:""} ${w.reach?`リーチ ${w.reach}`:""}</div></div></div>`).join("")
      : `<div class="item"><div class="txt st">まだいません</div></div>`;
 }
-function broadcast(msg){ if(!host.online) return; host.conns.forEach(({conn})=>{ try{ if(conn.open) conn.send(msg); }catch{} }); }
+function broadcast(msg){ if(!host.online) return; host.conns.forEach(({conn})=>{ try{ if(conn.open) conn.send(msgOut(msg)); }catch{} }); }
 function stopHostNet(){ const p=host.peer; host.peer=null; if(p) p.destroy(); host.conns.clear(); toggleFs(false); releaseWake(); }
 function joinUrl(){ return location.href.split("#")[0].split("?")[0]+"?room="+host.code; }
 async function makeQR(){
@@ -1321,14 +1324,14 @@ function joinFailed(){ $("#btnJoin").disabled=false; $("#joinLoading").classList
 function scheduleRetry(){ clearTimeout(pl.retry); if(!pl.alive) return; pl.retry=setTimeout(()=>{ if(pl.peer&&!pl.peer.destroyed&&!pl.peer.disconnected) connectHost(); else if(pl.peer&&pl.peer.disconnected) try{pl.peer.reconnect();}catch{} },3000); }
 function connectHost(){
   if(!pl.alive) return;
-  const conn=pl.peer.connect(PEER_PREFIX+pl.code,{reliable:true}); pl.conn=conn;
+  const conn=pl.peer.connect(PEER_PREFIX+pl.code,{reliable:true,serialization:"json",metadata:{app:"m3e-bingo",v:PROTO_V}}); pl.conn=conn;
   conn.on("open",()=>{
-    conn.send({t:"hello",name:pl.name,pid:pl.pid});
+    conn.send(msgOut({t:"hello",name:pl.name,pid:pl.pid,client:"web"}));
     $("#btnJoin").disabled=false; $("#joinLoading").classList.add("hidden");
     if(!$("#scr-play").classList.contains("active")){ $("#playTitle").textContent=`${pl.name} ・ ${pl.code}`; renderCard(); setNow(pl.drawn.at(-1)??null); show("scr-play"); requestWake(); }
     setPlayStatus("ok","接続中");
   });
-  conn.on("data",onPlayMsg);
+  conn.on("data",d=>onPlayMsg(msgIn(d)));
   conn.on("close",()=>{ if(pl.alive && pl.conn===conn){ setPlayStatus("wait","切断されました。再接続中…"); scheduleRetry(); } });
 }
 function setPlayStatus(s,t){ $("#playDot").className="status-dot "+s; $("#playStatus").textContent=t; }
@@ -1389,7 +1392,7 @@ function renderCard(prevSet){
   }
   pl.lastBingo=ev.bingo; pl.lastReach=ev.reach;
 }
-function sendStatus(){ const ev=evalCard(); try{ pl.conn?.open && pl.conn.send({t:"status",pid:pl.pid,reach:ev.reach,bingo:ev.bingo}); }catch{} }
+function sendStatus(){ const ev=evalCard(); try{ pl.conn?.open && pl.conn.send(msgOut({t:"status",pid:pl.pid,reach:ev.reach,bingo:ev.bingo})); }catch{} }
 
 /* ===================== Celebration + confetti ===================== */
 let celT;

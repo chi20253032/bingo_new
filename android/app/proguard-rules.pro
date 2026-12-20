@@ -1,0 +1,3 @@
+-keep class org.webrtc.** { *; }
+-dontwarn org.webrtc.**
+-keepclassmembers class io.github.chi20253032.bingo.** { *** Companion; }
