@@ -70,18 +70,21 @@ fun BingoBall(number: Int?, drawnCount: Int, rolling: Boolean, modifier: Modifie
     val desc = number?.let { "${Bingo.letterOf(it)} $it" } ?: "READY"
     Box(modifier.aspectRatio(1f).semantics { contentDescription = desc }, contentAlignment = Alignment.Center) {
         Box(Modifier.fillMaxSize().clip(rememberMorphingShape(backdrop, spin.value / 4)).background(cs.secondaryContainer))
-        Box(
+        androidx.compose.foundation.layout.BoxWithConstraints(
             Modifier.fillMaxSize(0.8f).clip(rememberMorphingShape(target, if (rolling) spin.value else 0f)).background(cs.primary),
             contentAlignment = Alignment.Center,
         ) {
+            val density = androidx.compose.ui.platform.LocalDensity.current
+            val big = with(density) { (maxWidth * 0.42f).toSp() }
+            val small = with(density) { (maxWidth * 0.12f).toSp() }
             if (number == null) {
-                Text("READY", color = cs.onPrimary, style = MaterialTheme.typography.displayMediumEmphasized)
+                Text("READY", color = cs.onPrimary, style = MaterialTheme.typography.displayMediumEmphasized.copy(fontSize = small * 1.6f))
             } else {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text(Bingo.letterOf(number).toString(), color = cs.onPrimary.copy(alpha = .85f), style = MaterialTheme.typography.headlineLargeEmphasized)
+                    Text(Bingo.letterOf(number).toString(), color = cs.onPrimary.copy(alpha = .85f), style = MaterialTheme.typography.headlineLargeEmphasized.copy(fontSize = small, lineHeight = small))
                     Text(
                         number.toString(), color = cs.onPrimary, fontWeight = FontWeight.Black,
-                        style = MaterialTheme.typography.displayLargeEmphasized.copy(fontSize = 120.sp, lineHeight = 120.sp),
+                        style = MaterialTheme.typography.displayLargeEmphasized.copy(fontSize = big, lineHeight = big),
                     )
                 }
             }

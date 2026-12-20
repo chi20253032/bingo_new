@@ -17,8 +17,15 @@ graphicsShapes = "1.1.0"
 coreKtx = "1.20.0"
 junit = "4.13.2"
 materialKolor = "5.0.1"
+robolectric = "4.18.1"
+roborazzi = "1.82.0"
 
 [libraries]
+robolectric = { module = "org.robolectric:robolectric", version.ref = "robolectric" }
+roborazzi = { module = "io.github.takahirom.roborazzi:roborazzi", version.ref = "roborazzi" }
+roborazzi-compose = { module = "io.github.takahirom.roborazzi:roborazzi-compose", version.ref = "roborazzi" }
+compose-ui-test-junit4 = { module = "androidx.compose.ui:ui-test-junit4" }
+compose-ui-test-manifest = { module = "androidx.compose.ui:ui-test-manifest" }
 compose-bom = { module = "androidx.compose:compose-bom", version.ref = "composeBom" }
 compose-material3 = { module = "androidx.compose.material3:material3" }
 compose-material3-adaptive-suite = { module = "androidx.compose.material3:material3-adaptive-navigation-suite" }

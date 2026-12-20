@@ -48,6 +48,7 @@ class PlayViewModel(application: Application) : AndroidViewModel(application) {
     private val app = application.app
     private val _ui = MutableStateFlow(PlayUi())
     val ui: StateFlow<PlayUi> = _ui
+    internal fun setUiForTest(ui: PlayUi) { _ui.value = ui }
     private val _events = MutableSharedFlow<PlayEvent>(extraBufferCapacity = 8)
     val events: SharedFlow<PlayEvent> = _events
     private var net: ClientNet? = null

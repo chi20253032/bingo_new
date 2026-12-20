@@ -4,6 +4,9 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -146,6 +149,7 @@ fun PlayScreen(vm: PlayViewModel, onLeave: () -> Unit, onTheme: () -> Unit, onBg
     val snack = remember { SnackbarHostState() }
     val haptic = LocalHapticFeedback.current
     var confirmLeave by remember { mutableStateOf(false) }
+    androidx.activity.compose.BackHandler { confirmLeave = true }
     LaunchedEffect(vm) {
         vm.events.collect { e ->
             when (e) {
@@ -169,24 +173,39 @@ fun PlayScreen(vm: PlayViewModel, onLeave: () -> Unit, onTheme: () -> Unit, onBg
             )
         },
     ) { pad ->
-        Column(
-            Modifier.padding(pad).fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp),
-            horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(16.dp),
-        ) {
-            Column(Modifier.widthIn(max = 560.dp).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                NowCard(ui.rollingNumber ?: ui.last, ui.rolling, ui.drawn.size, ui.last?.let { it in ui.card } == true, ui.net)
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally)) {
-                    AssistChip(onClick = {}, label = { Text("${ui.drawn.size} 個") }, leadingIcon = { Icon(Icons.Rounded.Tag, null) })
-                    AssistChip(onClick = {}, label = { Text("${ui.eval?.openCount ?: 1} マス") }, leadingIcon = { Icon(Icons.Rounded.CheckCircle, null) })
-                    val ev = ui.eval
-                    if (ev != null && ev.reach > 0) AssistChip(onClick = {}, label = { Text("リーチ ${ev.reach}") }, leadingIcon = { Icon(Icons.Rounded.Bolt, null) },
-                        colors = AssistChipDefaults.assistChipColors(containerColor = cs.tertiaryContainer, labelColor = cs.onTertiaryContainer))
-                    if (ev != null && ev.bingo > 0) AssistChip(onClick = {}, label = { Text("ビンゴ ${ev.bingo}") }, leadingIcon = { Icon(Icons.Rounded.EmojiEvents, null) },
-                        colors = AssistChipDefaults.assistChipColors(containerColor = cs.tertiary, labelColor = cs.onTertiary))
+        val now: @Composable () -> Unit = { NowCard(ui.rollingNumber ?: ui.last, ui.rolling, ui.drawn.size, ui.last?.let { it in ui.card } == true, ui.net) }
+        val chips: @Composable () -> Unit = {
+            FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally)) {
+                AssistChip(onClick = {}, label = { Text("${ui.drawn.size} 個") }, leadingIcon = { Icon(Icons.Rounded.Tag, null) })
+                AssistChip(onClick = {}, label = { Text("${ui.eval?.openCount ?: 1} マス") }, leadingIcon = { Icon(Icons.Rounded.CheckCircle, null) })
+                val ev = ui.eval
+                if (ev != null && ev.reach > 0) AssistChip(onClick = {}, label = { Text("リーチ ${ev.reach}") }, leadingIcon = { Icon(Icons.Rounded.Bolt, null) },
+                    colors = AssistChipDefaults.assistChipColors(containerColor = cs.tertiaryContainer, labelColor = cs.onTertiaryContainer))
+                if (ev != null && ev.bingo > 0) AssistChip(onClick = {}, label = { Text("ビンゴ ${ev.bingo}") }, leadingIcon = { Icon(Icons.Rounded.EmojiEvents, null) },
+                    colors = AssistChipDefaults.assistChipColors(containerColor = cs.tertiary, labelColor = cs.onTertiary))
+            }
+        }
+        val hint: @Composable () -> Unit = {
+            Text("当たった数字は自動で開きます", Modifier.fillMaxWidth(), textAlign = TextAlign.Center, style = MaterialTheme.typography.bodyMedium, color = cs.onSurfaceVariant)
+        }
+        BoxWithConstraints(Modifier.padding(pad).fillMaxSize()) {
+            if (isWide(maxWidth, maxHeight)) {
+                // Landscape / tablet / TV: card on the right, sized to the available height so it never scrolls.
+                val cardW = minOf((maxHeight - 16.dp) / 1.2f, maxWidth * .55f)
+                Row(Modifier.fillMaxSize().padding(horizontal = 24.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(24.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(16.dp)) { now(); chips(); hint() }
+                    CardGrid(ui.card, ui.eval, ui.freshNumber, Modifier.width(cardW))
                 }
-                CardGrid(ui.card, ui.eval, ui.freshNumber, Modifier.fillMaxWidth())
-                Text("当たった数字は自動で開きます", Modifier.fillMaxWidth(), textAlign = TextAlign.Center, style = MaterialTheme.typography.bodyMedium, color = cs.onSurfaceVariant)
-                Spacer(Modifier.height(80.dp))
+            } else {
+                Column(
+                    Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    Column(Modifier.widthIn(max = 560.dp).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                        now(); chips(); CardGrid(ui.card, ui.eval, ui.freshNumber, Modifier.fillMaxWidth()); hint()
+                        Spacer(Modifier.height(80.dp))
+                    }
+                }
             }
         }
     }

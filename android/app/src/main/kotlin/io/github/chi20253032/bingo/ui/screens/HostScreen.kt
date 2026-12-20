@@ -2,6 +2,7 @@ package io.github.chi20253032.bingo.ui.screens
 
 import android.content.Intent
 import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -112,6 +113,7 @@ fun HostScreen(vm: HostViewModel, online: Boolean, tv: Boolean, settings: Settin
             }
         }
     }
+    androidx.activity.compose.BackHandler { if (ui.drawn.isNotEmpty()) confirm = "home" else onBack() }
     val drawFocus = remember { FocusRequester() }
     LaunchedEffect(tv, ui.loaded) { if (tv && ui.loaded) runCatching { drawFocus.requestFocus() } }
 
@@ -132,17 +134,17 @@ fun HostScreen(vm: HostViewModel, online: Boolean, tv: Boolean, settings: Settin
         },
     ) { pad ->
         BoxWithConstraints(Modifier.padding(pad).fillMaxSize()) {
-            val wide = tv || maxWidth >= 840.dp
+            val wide = tv || isWide(maxWidth, maxHeight)
             if (wide) {
                 Row(Modifier.fillMaxSize().padding(horizontal = if (tv) 48.dp else 16.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                    Stage(ui, vm, tv, drawFocus, Modifier.weight(1.25f).fillMaxSize(), onUndo = { confirm = "undo" }, onReset = { confirm = "reset" })
+                    Stage(ui, vm, tv, true, drawFocus, Modifier.weight(1.25f).fillMaxSize(), onUndo = { confirm = "undo" }, onReset = { confirm = "reset" })
                     Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
                         SidePanels(ui, online, settings, tv)
                     }
                 }
             } else {
                 Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)) {
-                    Stage(ui, vm, tv, drawFocus, Modifier.fillMaxWidth(), onUndo = { confirm = "undo" }, onReset = { confirm = "reset" })
+                    Stage(ui, vm, tv, false, drawFocus, Modifier.fillMaxWidth(), onUndo = { confirm = "undo" }, onReset = { confirm = "reset" })
                     SidePanels(ui, online, settings, tv)
                     Spacer(Modifier.height(96.dp))
                 }
@@ -168,7 +170,7 @@ fun HostScreen(vm: HostViewModel, online: Boolean, tv: Boolean, settings: Settin
 }
 
 @Composable
-private fun Stage(ui: HostUi, vm: HostViewModel, tv: Boolean, drawFocus: FocusRequester, modifier: Modifier, onUndo: () -> Unit, onReset: () -> Unit) {
+private fun Stage(ui: HostUi, vm: HostViewModel, tv: Boolean, wideStage: Boolean, drawFocus: FocusRequester, modifier: Modifier, onUndo: () -> Unit, onReset: () -> Unit) {
     val cs = MaterialTheme.colorScheme
     Column(
         modifier.clip(RoundedCornerShape(28.dp)).background(cs.surfaceBright).padding(20.dp),
@@ -180,8 +182,8 @@ private fun Stage(ui: HostUi, vm: HostViewModel, tv: Boolean, drawFocus: FocusRe
             Spacer(Modifier.weight(1f))
             if (ui.online) AssistChip(onClick = {}, label = { Text("${ui.players} 人") }, leadingIcon = { Icon(Icons.Rounded.Group, null) })
         }
-        BingoBall(ui.display, ui.drawn.size, ui.rolling, Modifier.weight(1f, fill = false).widthIn(max = if (tv) 520.dp else 440.dp).heightIn(max = if (tv) 520.dp else 440.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        BingoBall(ui.display, ui.drawn.size, ui.rolling, (if (wideStage) Modifier.weight(1f, fill = false) else Modifier.fillMaxWidth(.85f)).widthIn(max = if (tv) 520.dp else 440.dp))
+        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             ui.drawn.takeLast(8).reversed().forEachIndexed { i, n -> MiniBall(n, i == 0) }
         }
         HorizontalFloatingToolbar(

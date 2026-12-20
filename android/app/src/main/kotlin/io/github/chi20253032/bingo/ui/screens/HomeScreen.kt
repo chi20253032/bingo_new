@@ -1,5 +1,13 @@
 package io.github.chi20253032.bingo.ui.screens
 
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -72,7 +80,17 @@ private val OFFLINE = listOf(ModeItem(Mode.OFFLINE, "抽選機として使う", 
 
 @Composable
 fun HomeScreen(tv: Boolean, onMode: (Mode) -> Unit, onTheme: () -> Unit, onBgm: () -> Unit) {
-    if (tv) return TvHome(onMode, onTheme, onBgm)
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        if (tv || isWide(maxWidth, maxHeight)) WideHome(tv, maxHeight, onMode, onTheme, onBgm)
+        else PhoneHome(onMode, onTheme, onBgm)
+    }
+}
+
+/** Expanded width, or landscape with at least medium width. Shared by every screen. */
+fun isWide(w: androidx.compose.ui.unit.Dp, h: androidx.compose.ui.unit.Dp) = w >= 840.dp || (w >= 600.dp && w > h)
+
+@Composable
+private fun PhoneHome(onMode: (Mode) -> Unit, onTheme: () -> Unit, onBgm: () -> Unit) {
     val scroll = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     Scaffold(
         modifier = Modifier.nestedScroll(scroll.nestedScrollConnection),
@@ -153,33 +171,40 @@ private fun ModeGroup(items: List<ModeItem>, onMode: (Mode) -> Unit) {
 }
 
 @Composable
-private fun TvHome(onMode: (Mode) -> Unit, onTheme: () -> Unit, onBgm: () -> Unit) {
+private fun WideHome(tv: Boolean, height: androidx.compose.ui.unit.Dp, onMode: (Mode) -> Unit, onTheme: () -> Unit, onBgm: () -> Unit) {
     val cs = MaterialTheme.colorScheme
-    Column(Modifier.fillMaxSize().background(cs.surfaceContainer).padding(horizontal = 58.dp, vertical = 36.dp)) {
+    val first = remember { FocusRequester() }
+    LaunchedEffect(Unit) { if (tv) runCatching { first.requestFocus() } }
+    val cardH = (height * 0.5f).coerceIn(180.dp, 300.dp)
+    Column(
+        Modifier.fillMaxSize().background(cs.surfaceContainer).windowInsetsPadding(WindowInsets.safeDrawing)
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = if (tv) 58.dp else 24.dp, vertical = if (tv) 36.dp else 16.dp),
+    ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text("BINGO", style = MaterialTheme.typography.displayLargeEmphasized)
-                Text("テレビで抽選、みんなはスマホやWebから参加", style = MaterialTheme.typography.titleLarge, color = cs.onSurfaceVariant)
+                Text("BINGO", style = if (tv) MaterialTheme.typography.displayLargeEmphasized else MaterialTheme.typography.displayMediumEmphasized)
+                Text(if (tv) "テレビで抽選、みんなはスマホやWebから参加" else "みんなで遊べるビンゴ。Web版とも一緒に遊べます", style = MaterialTheme.typography.titleLarge, color = cs.onSurfaceVariant)
             }
             TopActions(onTheme, onBgm)
         }
-        Spacer(Modifier.height(40.dp))
+        Spacer(Modifier.height(if (tv) 40.dp else 24.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(24.dp)) {
             (ONLINE + OFFLINE).forEachIndexed { i, item ->
                 val shapes = listOf(MaterialShapes.Cookie9Sided, MaterialShapes.Clover4Leaf, MaterialShapes.SoftBurst)
                 val colors = listOf(cs.primaryContainer to cs.onPrimaryContainer, cs.tertiaryContainer to cs.onTertiaryContainer, cs.secondaryContainer to cs.onSecondaryContainer)
                 Surface(
                     onClick = { onMode(item.mode) },
-                    modifier = Modifier.weight(1f).height(280.dp).tvFocus(RoundedCornerShape(36.dp)),
+                    modifier = Modifier.weight(1f).height(cardH).then(if (i == 0) Modifier.focusRequester(first) else Modifier).tvFocus(RoundedCornerShape(36.dp)),
                     shape = RoundedCornerShape(36.dp),
                     color = colors[i].first, contentColor = colors[i].second,
                 ) {
-                    Column(Modifier.padding(28.dp)) {
-                        Box(Modifier.size(80.dp).clip(shapes[i].toShape()).background(colors[i].second), contentAlignment = Alignment.Center) {
+                    Column(Modifier.padding(if (tv) 28.dp else 20.dp)) {
+                        Box(Modifier.size(if (cardH < 240.dp) 56.dp else 80.dp).clip(shapes[i].toShape()).background(colors[i].second), contentAlignment = Alignment.Center) {
                             Icon(item.icon, null, tint = colors[i].first, modifier = Modifier.size(40.dp))
                         }
                         Spacer(Modifier.weight(1f))
-                        Text(item.title, style = MaterialTheme.typography.headlineMediumEmphasized)
+                        Text(item.title, style = if (tv) MaterialTheme.typography.headlineMediumEmphasized else MaterialTheme.typography.titleLargeEmphasized)
                         Text(item.desc, style = MaterialTheme.typography.bodyLarge, color = Color.Unspecified)
                     }
                 }

@@ -46,6 +46,7 @@ class HostViewModel(application: Application) : AndroidViewModel(application) {
     private val app = application.app
     private val _ui = MutableStateFlow(HostUi())
     val ui: StateFlow<HostUi> = _ui
+    internal fun setUiForTest(ui: HostUi) { _ui.value = ui }
     private val _events = MutableSharedFlow<HostEvent>(extraBufferCapacity = 8)
     val events: SharedFlow<HostEvent> = _events
 

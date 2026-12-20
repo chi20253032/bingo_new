@@ -29,6 +29,12 @@ android {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
+    testOptions {
+        unitTests {
+            isIncludeAndroidResources = true
+            all { it.systemProperty("roborazzi.test.record", "true"); it.maxHeapSize = "3g" }
+        }
+    }
     buildFeatures { compose = true }
 }
 
@@ -42,6 +48,13 @@ kotlin {
 }
 
 dependencies {
+    testImplementation(libs.junit)
+    testImplementation(libs.robolectric)
+    testImplementation(libs.roborazzi)
+    testImplementation(libs.roborazzi.compose)
+    testImplementation(platform(libs.compose.bom))
+    testImplementation(libs.compose.ui.test.junit4)
+    debugImplementation(libs.compose.ui.test.manifest)
     implementation(project(":core"))
     implementation(platform(libs.compose.bom))
     implementation(libs.compose.material3)
@@ -64,5 +77,4 @@ dependencies {
     implementation(libs.code.scanner)
     implementation(libs.material.kolor)
     debugImplementation(libs.compose.ui.tooling)
-    testImplementation(libs.junit)
 }
