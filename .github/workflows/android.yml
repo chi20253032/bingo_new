@@ -1,6 +1,7 @@
 name: Android
 on:
   push:
+    branches: ["**"]
     tags: ["v*"]
     paths: ["android/**", "rules.js", "tools/**", "docs/test-vectors.json", ".github/workflows/android.yml"]
   pull_request:
