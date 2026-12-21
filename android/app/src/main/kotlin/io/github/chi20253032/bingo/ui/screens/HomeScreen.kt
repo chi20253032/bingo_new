@@ -29,7 +29,9 @@ import androidx.compose.material.icons.rounded.Cast
 import androidx.compose.material.icons.rounded.Casino
 import androidx.compose.material.icons.rounded.MusicNote
 import androidx.compose.material.icons.rounded.MusicOff
+import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.Palette
+import androidx.compose.material.icons.rounded.Tv
 import androidx.compose.material.icons.rounded.QrCodeScanner
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -56,15 +58,17 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import io.github.chi20253032.bingo.app
+import io.github.chi20253032.bingo.tr
 import io.github.chi20253032.bingo.ui.components.tvFocus
 
-enum class Mode { ONLINE_HOST, JOIN, OFFLINE }
+enum class Mode { ONLINE_HOST, JOIN, OFFLINE, DISPLAY }
 
 @Composable
-fun TopActions(onTheme: () -> Unit, onBgm: () -> Unit) {
+fun TopActions(onTheme: () -> Unit, onBgm: () -> Unit, onHistory: (() -> Unit)? = null) {
     val app = LocalContext.current.app
     val now by app.audio.now.collectAsState()
-    IconButton(onClick = onTheme) { Icon(Icons.Rounded.Palette, "テーマ") }
+    onHistory?.let { IconButton(onClick = it) { Icon(Icons.Rounded.History, tr("記録", "History")) } }
+    IconButton(onClick = onTheme) { Icon(Icons.Rounded.Palette, tr("テーマ", "Theme")) }
     IconToggleButton(checked = now.playing, onCheckedChange = { onBgm() }) {
         Icon(if (now.playing) Icons.Rounded.MusicNote else Icons.Rounded.MusicOff, "BGM")
     }
@@ -72,17 +76,18 @@ fun TopActions(onTheme: () -> Unit, onBgm: () -> Unit) {
 
 private data class ModeItem(val mode: Mode, val title: String, val desc: String, val icon: ImageVector)
 
-private val ONLINE = listOf(
-    ModeItem(Mode.ONLINE_HOST, "ホストになる", "抽選して大画面に表示。参加者のカードに自動で配信", Icons.Rounded.Cast),
-    ModeItem(Mode.JOIN, "参加する", "ルームコードやQRで参加。当たった数字は自動で開く", Icons.Rounded.QrCodeScanner),
+private val ONLINE get() = listOf(
+    ModeItem(Mode.ONLINE_HOST, tr("ホストになる", "Host a game"), tr("抽選して大画面に表示。参加者のカードに自動で配信", "Draw numbers and send them to every player's card"), Icons.Rounded.Cast),
+    ModeItem(Mode.JOIN, tr("参加する", "Join"), tr("ルームコードやQRで参加。当たった数字は自動で開く", "Join with a code or QR. Your numbers open by themselves"), Icons.Rounded.QrCodeScanner),
+    ModeItem(Mode.DISPLAY, tr("画面に映す", "Use as a display"), tr("抽選を大きく表示。操作はホストの端末で", "Shows the draw while the host controls it"), Icons.Rounded.Tv),
 )
-private val OFFLINE = listOf(ModeItem(Mode.OFFLINE, "抽選機として使う", "数字を表示するだけ。紙のカード向け", Icons.Rounded.Casino))
+private val OFFLINE get() = listOf(ModeItem(Mode.OFFLINE, tr("抽選機として使う", "Number caller"), tr("数字を表示するだけ。紙のカード向け", "Just shows the numbers, for paper cards"), Icons.Rounded.Casino))
 
 @Composable
-fun HomeScreen(tv: Boolean, onMode: (Mode) -> Unit, onTheme: () -> Unit, onBgm: () -> Unit) {
+fun HomeScreen(tv: Boolean, onMode: (Mode) -> Unit, onTheme: () -> Unit, onBgm: () -> Unit, onHistory: () -> Unit = {}) {
     BoxWithConstraints(Modifier.fillMaxSize()) {
-        if (tv || isWide(maxWidth, maxHeight)) WideHome(tv, maxHeight, onMode, onTheme, onBgm)
-        else PhoneHome(onMode, onTheme, onBgm)
+        if (tv || isWide(maxWidth, maxHeight)) WideHome(tv, maxHeight, onMode, onTheme, onBgm, onHistory)
+        else PhoneHome(onMode, onTheme, onBgm, onHistory)
     }
 }
 
@@ -90,7 +95,7 @@ fun HomeScreen(tv: Boolean, onMode: (Mode) -> Unit, onTheme: () -> Unit, onBgm: 
 fun isWide(w: androidx.compose.ui.unit.Dp, h: androidx.compose.ui.unit.Dp) = w >= 840.dp || (w >= 600.dp && w > h)
 
 @Composable
-private fun PhoneHome(onMode: (Mode) -> Unit, onTheme: () -> Unit, onBgm: () -> Unit) {
+private fun PhoneHome(onMode: (Mode) -> Unit, onTheme: () -> Unit, onBgm: () -> Unit, onHistory: () -> Unit) {
     val scroll = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     Scaffold(
         modifier = Modifier.nestedScroll(scroll.nestedScrollConnection),
@@ -98,8 +103,8 @@ private fun PhoneHome(onMode: (Mode) -> Unit, onTheme: () -> Unit, onBgm: () -> 
         topBar = {
             LargeFlexibleTopAppBar(
                 title = { Text("BINGO") },
-                subtitle = { Text("みんなで遊べるビンゴ") },
-                actions = { TopActions(onTheme, onBgm) },
+                subtitle = { Text(tr("みんなで遊べるビンゴ", "Bingo for everyone")) },
+                actions = { TopActions(onTheme, onBgm, onHistory) },
                 colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = MaterialTheme.colorScheme.surfaceContainer,
                     scrolledContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
@@ -114,8 +119,8 @@ private fun PhoneHome(onMode: (Mode) -> Unit, onTheme: () -> Unit, onBgm: () -> 
         ) {
             Column(Modifier.widthIn(max = 720.dp).fillMaxWidth()) {
                 Hero()
-                Section("オンライン"); ModeGroup(ONLINE, onMode)
-                Section("オフライン"); ModeGroup(OFFLINE, onMode)
+                Section(tr("オンライン", "Online")); ModeGroup(ONLINE, onMode)
+                Section(tr("オフライン", "Offline")); ModeGroup(OFFLINE, onMode)
                 Text("B 1–15 · I 16–30 · N 31–45 · G 46–60 · O 61–75", Modifier.fillMaxWidth().padding(24.dp),
                     style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
                     textAlign = androidx.compose.ui.text.style.TextAlign.Center)
@@ -132,9 +137,9 @@ private fun Hero() {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f)) {
-            Text("ビンゴしよう", style = MaterialTheme.typography.headlineMediumEmphasized, color = cs.onPrimaryContainer)
+            Text(tr("ビンゴしよう", "Let's play bingo"), style = MaterialTheme.typography.headlineMediumEmphasized, color = cs.onPrimaryContainer)
             Spacer(Modifier.height(8.dp))
-            Text("スマホを配って遊ぶことも、紙のカードで遊ぶこともできます。Web版とも一緒に遊べます。",
+            Text(tr("スマホを配って遊ぶことも、紙のカードで遊ぶこともできます。Web版とも一緒に遊べます。", "Play on phones or with paper cards, together with people on the web version."),
                 style = MaterialTheme.typography.bodyLarge, color = cs.onPrimaryContainer.copy(alpha = .85f))
         }
         Spacer(Modifier.size(16.dp))
@@ -153,7 +158,7 @@ fun Section(text: String) = Text(
 @Composable
 private fun ModeGroup(items: List<ModeItem>, onMode: (Mode) -> Unit) {
     val cs = MaterialTheme.colorScheme
-    val leads = listOf(cs.primaryContainer to cs.onPrimaryContainer, cs.tertiaryContainer to cs.onTertiaryContainer, cs.secondaryContainer to cs.onSecondaryContainer)
+    val leads = listOf(cs.primaryContainer to cs.onPrimaryContainer, cs.tertiaryContainer to cs.onTertiaryContainer, cs.secondaryContainer to cs.onSecondaryContainer, cs.surfaceContainerHighest to cs.onSurface)
     Column(verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap)) {
         items.forEachIndexed { i, item ->
             val (bg, fg) = leads[item.mode.ordinal]
@@ -171,11 +176,11 @@ private fun ModeGroup(items: List<ModeItem>, onMode: (Mode) -> Unit) {
 }
 
 @Composable
-private fun WideHome(tv: Boolean, height: androidx.compose.ui.unit.Dp, onMode: (Mode) -> Unit, onTheme: () -> Unit, onBgm: () -> Unit) {
+private fun WideHome(tv: Boolean, height: androidx.compose.ui.unit.Dp, onMode: (Mode) -> Unit, onTheme: () -> Unit, onBgm: () -> Unit, onHistory: () -> Unit) {
     val cs = MaterialTheme.colorScheme
     val first = remember { FocusRequester() }
     LaunchedEffect(Unit) { if (tv) runCatching { first.requestFocus() } }
-    val cardH = (height * 0.5f).coerceIn(180.dp, 300.dp)
+    val cardH = (height * 0.5f).coerceIn(220.dp, 300.dp)
     Column(
         Modifier.fillMaxSize().background(cs.surfaceContainer).windowInsetsPadding(WindowInsets.safeDrawing)
             .verticalScroll(rememberScrollState())
@@ -184,28 +189,28 @@ private fun WideHome(tv: Boolean, height: androidx.compose.ui.unit.Dp, onMode: (
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text("BINGO", style = if (tv) MaterialTheme.typography.displayLargeEmphasized else MaterialTheme.typography.displayMediumEmphasized)
-                Text(if (tv) "テレビで抽選、みんなはスマホやWebから参加" else "みんなで遊べるビンゴ。Web版とも一緒に遊べます", style = MaterialTheme.typography.titleLarge, color = cs.onSurfaceVariant)
+                Text(if (tv) tr("テレビで抽選、みんなはスマホやWebから参加", "Draw on TV while everyone joins from a phone or the web") else tr("みんなで遊べるビンゴ。Web版とも一緒に遊べます", "Bingo for everyone, on Android and the web"), style = MaterialTheme.typography.titleLarge, color = cs.onSurfaceVariant)
             }
-            TopActions(onTheme, onBgm)
+            TopActions(onTheme, onBgm, onHistory)
         }
         Spacer(Modifier.height(if (tv) 40.dp else 24.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(24.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(if (tv) 20.dp else 12.dp)) {
             (ONLINE + OFFLINE).forEachIndexed { i, item ->
-                val shapes = listOf(MaterialShapes.Cookie9Sided, MaterialShapes.Clover4Leaf, MaterialShapes.SoftBurst)
-                val colors = listOf(cs.primaryContainer to cs.onPrimaryContainer, cs.tertiaryContainer to cs.onTertiaryContainer, cs.secondaryContainer to cs.onSecondaryContainer)
+                val shapes = listOf(MaterialShapes.Cookie9Sided, MaterialShapes.Clover4Leaf, MaterialShapes.Sunny, MaterialShapes.SoftBurst)
+                val colors = listOf(cs.primaryContainer to cs.onPrimaryContainer, cs.tertiaryContainer to cs.onTertiaryContainer, cs.secondaryContainer to cs.onSecondaryContainer, cs.surfaceContainerHighest to cs.onSurface)
                 Surface(
                     onClick = { onMode(item.mode) },
                     modifier = Modifier.weight(1f).height(cardH).then(if (i == 0) Modifier.focusRequester(first) else Modifier).tvFocus(RoundedCornerShape(36.dp)),
                     shape = RoundedCornerShape(36.dp),
                     color = colors[i].first, contentColor = colors[i].second,
                 ) {
-                    Column(Modifier.padding(if (tv) 28.dp else 20.dp)) {
+                    Column(Modifier.padding(if (tv) 22.dp else 18.dp)) {
                         Box(Modifier.size(if (cardH < 240.dp) 56.dp else 80.dp).clip(shapes[i].toShape()).background(colors[i].second), contentAlignment = Alignment.Center) {
                             Icon(item.icon, null, tint = colors[i].first, modifier = Modifier.size(40.dp))
                         }
                         Spacer(Modifier.weight(1f))
-                        Text(item.title, style = if (tv) MaterialTheme.typography.headlineMediumEmphasized else MaterialTheme.typography.titleLargeEmphasized)
-                        Text(item.desc, style = MaterialTheme.typography.bodyLarge, color = Color.Unspecified)
+                        Text(item.title, style = MaterialTheme.typography.titleLargeEmphasized)
+                        Text(item.desc, style = MaterialTheme.typography.bodyMedium, color = Color.Unspecified)
                     }
                 }
             }

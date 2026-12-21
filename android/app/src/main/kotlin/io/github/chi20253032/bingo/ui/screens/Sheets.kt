@@ -77,7 +77,12 @@ import androidx.compose.ui.unit.dp
 import io.github.chi20253032.bingo.app
 import io.github.chi20253032.bingo.audio.BUILTIN_TRACKS
 import io.github.chi20253032.bingo.data.Settings
+import io.github.chi20253032.bingo.data.Language
 import io.github.chi20253032.bingo.data.ThemeMode
+import io.github.chi20253032.bingo.tr
+import androidx.compose.material.icons.rounded.AcUnit
+import androidx.compose.material.icons.rounded.LocalFireDepartment
+import androidx.compose.material.icons.rounded.Nightlife
 import io.github.chi20253032.bingo.data.ThemeStyle
 import io.github.chi20253032.bingo.data.UserTrack
 import io.github.chi20253032.bingo.ui.theme.SEED_PRESETS
@@ -86,7 +91,7 @@ import kotlinx.coroutines.launch
 
 /** Connected button group (M3E) for a single choice. */
 @Composable
-fun <T> ConnectedChoice(options: List<Triple<T, String, ImageVector>>, selected: T, onSelect: (T) -> Unit) {
+fun <T> ConnectedChoice(options: List<Triple<T, String, ImageVector?>>, selected: T, onSelect: (T) -> Unit) {
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween)) {
         options.forEachIndexed { i, (value, label, icon) ->
             ToggleButton(
@@ -99,8 +104,10 @@ fun <T> ConnectedChoice(options: List<Triple<T, String, ImageVector>>, selected:
                     else -> ButtonGroupDefaults.connectedMiddleButtonShapes()
                 },
             ) {
-                Icon(if (value == selected) Icons.Rounded.Check else icon, null, Modifier.size(18.dp))
-                Spacer(Modifier.size(6.dp))
+                if (icon != null) {
+                    Icon(if (value == selected) Icons.Rounded.Check else icon, null, Modifier.size(18.dp))
+                    Spacer(Modifier.size(6.dp))
+                }
                 Text(label, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
@@ -108,7 +115,7 @@ fun <T> ConnectedChoice(options: List<Triple<T, String, ImageVector>>, selected:
 }
 
 @Composable
-private fun SectionTitle(text: String) =
+fun SectionTitle(text: String) =
     Text(text, style = MaterialTheme.typography.titleSmallEmphasized, color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(top = 20.dp, bottom = 8.dp))
 
 @Composable
@@ -118,19 +125,19 @@ fun ThemeSheet(settings: Settings, onDismiss: () -> Unit) {
     fun set(f: (Settings) -> Settings) = scope.launch { app.store.update(f) }
     ModalBottomSheet(onDismissRequest = onDismiss) {
         Column(Modifier.padding(horizontal = 24.dp).navigationBarsPadding().verticalScroll(rememberScrollState())) {
-            Text("テーマ", style = MaterialTheme.typography.headlineSmallEmphasized)
+            Text(tr("テーマと表示", "Theme and display"), style = MaterialTheme.typography.headlineSmallEmphasized)
             if (supportsWallpaperColor) {
                 Spacer(Modifier.height(16.dp))
                 SegmentedListItem(
                     onClick = { set { it.copy(useWallpaperColor = !it.useWallpaperColor) } },
                     shapes = ListItemDefaults.segmentedShapes(0, 1),
                     leadingContent = { Icon(Icons.Rounded.Wallpaper, null) },
-                    supportingContent = { Text("Material You:壁紙から色を作る") },
+                    supportingContent = { Text(tr("Material You:壁紙から色を作る", "Material You: colors from your wallpaper")) },
                     trailingContent = { Switch(settings.useWallpaperColor, null) },
-                ) { Text("壁紙の色を使う") }
+                ) { Text(tr("壁紙の色を使う", "Use wallpaper colors")) }
             }
             if (!settings.useWallpaperColor || !supportsWallpaperColor) {
-                SectionTitle("カラー")
+                SectionTitle(tr("カラー", "Color"))
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     SEED_PRESETS.forEach { seed ->
                         val sel = seed == settings.seed
@@ -138,24 +145,31 @@ fun ThemeSheet(settings: Settings, onDismiss: () -> Unit) {
                         Box(
                             Modifier.size(56.dp).clip(shape).background(Color(seed))
                                 .clickable(role = Role.RadioButton) { set { it.copy(seed = seed) } }
-                                .semantics { contentDescription = "色 ${"%06X".format(seed and 0xFFFFFF)}" },
+                                .semantics { contentDescription = tr("色 ", "Color ") + "${"%06X".format(seed and 0xFFFFFF)}" },
                             contentAlignment = Alignment.Center,
                         ) { if (sel) Icon(Icons.Rounded.Check, null, tint = Color.White) }
                     }
                 }
-                SectionTitle("スタイル")
+                SectionTitle(tr("スタイル", "Style"))
                 ConnectedChoice(
-                    listOf(Triple(ThemeStyle.TONAL, "標準", Icons.Rounded.Contrast), Triple(ThemeStyle.VIBRANT, "ビビッド", Icons.Rounded.Bolt),
+                    listOf(Triple(ThemeStyle.TONAL, tr("標準", "Standard"), Icons.Rounded.Contrast), Triple(ThemeStyle.VIBRANT, tr("ビビッド", "Vibrant"), Icons.Rounded.Bolt),
                         Triple(ThemeStyle.EXPRESSIVE, "Expressive", Icons.Rounded.AutoAwesome)),
                     settings.style,
                 ) { v -> set { it.copy(style = v) } }
             }
-            SectionTitle("モード")
+            SectionTitle(tr("モード", "Mode"))
             ConnectedChoice(
-                listOf(Triple(ThemeMode.SYSTEM, "自動", Icons.Rounded.BrightnessAuto), Triple(ThemeMode.LIGHT, "ライト", Icons.Rounded.LightMode),
-                    Triple(ThemeMode.DARK, "ダーク", Icons.Rounded.DarkMode)),
+                listOf(Triple(ThemeMode.SYSTEM, tr("自動", "Auto"), Icons.Rounded.BrightnessAuto), Triple(ThemeMode.LIGHT, tr("ライト", "Light"), Icons.Rounded.LightMode),
+                    Triple(ThemeMode.DARK, tr("ダーク", "Dark"), Icons.Rounded.DarkMode)),
                 settings.mode,
             ) { v -> set { it.copy(mode = v) } }
+            SectionTitle(tr("言語", "Language"))
+            ConnectedChoice(listOf(Triple(Language.AUTO, tr("自動", "Auto"), null), Triple(Language.JA, "日本語", null), Triple(Language.EN, "English", null)), settings.language) { v -> set { it.copy(language = v) } }
+            SectionTitle(tr("見やすさ", "Readability"))
+            SettingSwitches(listOf(
+                SwitchRow(tr("数字を大きく", "Larger numbers"), tr("カードと履歴の文字を大きくする", "On cards and the board"), settings.bigNumbers) { v -> set { it.copy(bigNumbers = v) } },
+                SwitchRow(tr("開いたマスに印を付ける", "Mark open squares"), tr("色だけでなく ✓ や下線でも区別する", "Adds a ✓ or underline so color isn't the only cue"), settings.marks) { v -> set { it.copy(marks = v) } },
+            ))
             Spacer(Modifier.height(32.dp))
         }
     }
@@ -189,13 +203,13 @@ fun BgmSheet(settings: Settings, onDismiss: () -> Unit) {
                 Column(Modifier.weight(1f)) {
                     Text("BGM", style = MaterialTheme.typography.headlineSmallEmphasized)
                     val title = BUILTIN_TRACKS.firstOrNull { it.id == now.id }?.name ?: tracks.firstOrNull { it.uri == now.id }?.name ?: ""
-                    Text(if (now.playing) "再生中:$title" else "停止中", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(if (now.playing) tr("再生中:", "Playing: ") + title else tr("停止中", "Stopped"), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 FilledIconButton(
                     onClick = { app.audio.toggle(tracks) },
                     modifier = Modifier.size(IconButtonDefaults.mediumContainerSize()),
                     shapes = IconButtonDefaults.shapes(),
-                ) { Icon(if (now.playing) Icons.Rounded.Pause else Icons.Rounded.PlayArrow, if (now.playing) "停止" else "再生") }
+                ) { Icon(if (now.playing) Icons.Rounded.Pause else Icons.Rounded.PlayArrow, if (now.playing) tr("停止", "Stop") else tr("再生", "Play")) }
             }
             Spacer(Modifier.height(16.dp))
             val count = BUILTIN_TRACKS.size + tracks.size
@@ -205,8 +219,8 @@ fun BgmSheet(settings: Settings, onDismiss: () -> Unit) {
                         selected = now.id == t.id,
                         onClick = { app.audio.playBuiltin(t.id) },
                         shapes = ListItemDefaults.segmentedShapes(i, count),
-                        leadingContent = { Icon(when (t.id) { "chill" -> Icons.Rounded.LocalCafe; "game" -> Icons.Rounded.SportsEsports; else -> Icons.Rounded.Celebration }, null) },
-                        supportingContent = { Text(t.desc) },
+                        leadingContent = { Icon(when (t.id) { "chill" -> Icons.Rounded.LocalCafe; "jazz" -> Icons.Rounded.Nightlife; "snow" -> Icons.Rounded.AcUnit; "final" -> Icons.Rounded.LocalFireDepartment; "game" -> Icons.Rounded.SportsEsports; else -> Icons.Rounded.Celebration }, null) },
+                        supportingContent = { Text(tr(t.desc, t.descEn)) },
                     ) { Text(t.name) }
                 }
                 tracks.forEachIndexed { j, t ->
@@ -215,19 +229,19 @@ fun BgmSheet(settings: Settings, onDismiss: () -> Unit) {
                         onClick = { app.audio.playUser(t) },
                         shapes = ListItemDefaults.segmentedShapes(BUILTIN_TRACKS.size + j, count),
                         leadingContent = { Icon(Icons.Rounded.AudioFile, null) },
-                        supportingContent = { Text("マイファイル") },
+                        supportingContent = { Text(tr("マイファイル", "My file")) },
                         trailingContent = {
                             IconButton(onClick = {
                                 if (now.id == t.uri) app.audio.stop()
                                 scope.launch { app.store.saveTracks(tracks - t) }
-                            }) { Icon(Icons.Rounded.Delete, "削除") }
+                            }) { Icon(Icons.Rounded.Delete, tr("削除", "Delete")) }
                         },
                     ) { Text(t.name, maxLines = 1, overflow = TextOverflow.Ellipsis) }
                 }
             }
             Spacer(Modifier.height(16.dp))
             FilledTonalButton(onClick = { picker.launch(arrayOf("audio/*")) }) {
-                Icon(Icons.Rounded.UploadFile, null); Spacer(Modifier.size(8.dp)); Text("音楽ファイルを追加")
+                Icon(Icons.Rounded.UploadFile, null); Spacer(Modifier.size(8.dp)); Text(tr("音楽ファイルを追加", "Add music files"))
             }
             Spacer(Modifier.height(16.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -235,15 +249,15 @@ fun BgmSheet(settings: Settings, onDismiss: () -> Unit) {
                 Slider(
                     value = vol, onValueChange = { vol = it; app.audio.setVolume(it) },
                     onValueChangeFinished = { scope.launch { app.store.update { s -> s.copy(bgmVolume = vol) } } },
-                    modifier = Modifier.weight(1f).padding(horizontal = 12.dp).semantics { contentDescription = "音量" },
+                    modifier = Modifier.weight(1f).padding(horizontal = 12.dp).semantics { contentDescription = tr("音量", "Volume") },
                 )
                 Icon(Icons.AutoMirrored.Rounded.VolumeUp, null)
             }
             Spacer(Modifier.height(8.dp))
             SettingSwitches(
                 listOf(
-                    SwitchRow("抽選中は音量を下げる", "ドラムロールを聞きやすく", settings.bgmDuck) { v -> scope.launch { app.store.update { it.copy(bgmDuck = v) } } },
-                    SwitchRow("ループ再生", null, settings.bgmLoop) { v -> scope.launch { app.store.update { it.copy(bgmLoop = v) } } },
+                    SwitchRow(tr("抽選中は音量を下げる", "Lower volume while drawing"), tr("ドラムロールを聞きやすく", "So the drum roll stands out"), settings.bgmDuck) { v -> scope.launch { app.store.update { it.copy(bgmDuck = v) } } },
+                    SwitchRow(tr("ループ再生", "Loop"), null, settings.bgmLoop) { v -> scope.launch { app.store.update { it.copy(bgmLoop = v) } } },
                 ),
             )
             Spacer(Modifier.height(32.dp))
@@ -269,4 +283,4 @@ fun SettingSwitches(rows: List<SwitchRow>, modifier: Modifier = Modifier) {
     }
 }
 
-@Suppress("unused") private fun Modifier.outline(c: Color) = border(1.dp, c)
+

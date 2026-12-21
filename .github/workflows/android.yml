@@ -2,7 +2,7 @@ name: Android
 on:
   push:
     tags: ["v*"]
-    paths: ["android/**", ".github/workflows/android.yml"]
+    paths: ["android/**", "rules.js", "tools/**", "docs/test-vectors.json", ".github/workflows/android.yml"]
   pull_request:
     paths: ["android/**"]
   workflow_dispatch:
@@ -29,7 +29,23 @@ jobs:
           packages: ''
       - run: yes | sdkmanager "platforms;android-37.2"
       - uses: gradle/actions/setup-gradle@v4
-      - run: ./gradlew :core:test :app:testDebugUnitTest :app:assembleDebug :app:assembleRelease
+      - name: Check rules.js against the shared test vectors
+        working-directory: .
+        run: node tools/make-vectors.js && git diff --exit-code docs/test-vectors.json
+      - name: Signing key
+        if: github.event_name != 'pull_request'
+        env:
+          KEY: ${{ secrets.BINGO_KEYSTORE_B64 }}
+        run: |
+          if [ -n "$KEY" ]; then
+            echo "$KEY" | base64 -d > "$RUNNER_TEMP/release.jks"
+            echo "BINGO_KEYSTORE=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
+          else
+            echo "::warning::BINGO_KEYSTORE_B64 is not set. This APK gets a throwaway key and cannot update other builds."
+          fi
+      - env:
+          BINGO_KEYSTORE_PASSWORD: ${{ secrets.BINGO_KEYSTORE_PASSWORD }}
+        run: ./gradlew :core:test :app:testDebugUnitTest :app:assembleDebug :app:assembleRelease
       - uses: actions/upload-artifact@v4
         with:
           name: bingo-apk

@@ -81,7 +81,7 @@ class ProtocolTest {
         assertNull(Protocol.decodeJson("""{"t":"nope"}"""))
     }
 
-    @Test fun versionField() = assertTrue(Protocol.encodeJson(Msg.Reset).contains("\"v\":1"))
+    @Test fun versionField() = assertTrue(Protocol.encodeJson(Msg.Reset).contains("\"v\":2"))
 
     @Test fun peerClose() = assertTrue(Protocol.isPeerClose(Protocol.parseJsonTree("""{"__peerData":{"type":"close"}}""")))
 }

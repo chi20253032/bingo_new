@@ -10,7 +10,7 @@ object Bingo {
     const val FREE = 0
     const val LETTERS = "BINGO"
 
-    fun letterOf(n: Int): Char = LETTERS[(n - 1) / 15]
+    fun letterOf(n: Int, max: Int = MAX): Char = LETTERS[(n - 1) / (max / 5)]
 
     /** 12 lines over a row-major 5x5 card: 5 rows, 5 columns, 2 diagonals. */
     val LINES: List<IntArray> = buildList {
@@ -22,9 +22,10 @@ object Bingo {
         add(intArrayOf(4, 8, 12, 16, 20))
     }
 
-    /** Row-major 25 numbers, centre (index 12) is [FREE]. Column c takes 5 distinct numbers from c*15+1..c*15+15. */
-    fun newCard(random: Random = secureRandom): List<Int> {
-        val cols = List(5) { c -> (c * 15 + 1..c * 15 + 15).shuffled(random).take(5) }
+    /** Row-major 25 numbers, centre (index 12) is [FREE]. Column c takes 5 distinct numbers from its fifth of 1..max. */
+    fun newCard(random: Random = secureRandom, max: Int = MAX): List<Int> {
+        val w = max / 5
+        val cols = List(5) { c -> (c * w + 1..c * w + w).shuffled(random).take(5) }
         return List(25) { i ->
             val r = i / 5
             val c = i % 5
@@ -32,14 +33,15 @@ object Bingo {
         }
     }
 
-    fun isValidCard(card: List<Int>): Boolean {
+    fun isValidCard(card: List<Int>, max: Int = MAX): Boolean {
+        val w = max / 5
         if (card.size != 25 || card[12] != FREE) return false
         val seen = HashSet<Int>()
         for (i in card.indices) {
             if (i == 12) continue
             val n = card[i]
             val c = i % 5
-            if (n !in c * 15 + 1..c * 15 + 15 || !seen.add(n)) return false
+            if (n !in c * w + 1..c * w + w || !seen.add(n)) return false
         }
         return true
     }
@@ -54,27 +56,11 @@ object Bingo {
         val openCount: Int get() = open.count { it }
     }
 
-    fun evaluate(card: List<Int>, drawn: Collection<Int>): Evaluation {
-        val set = drawn.toHashSet()
-        val open = card.map { it == FREE || it in set }
-        var bingo = 0
-        var reach = 0
-        val lineCells = HashSet<Int>()
-        val reachCells = HashSet<Int>()
-        for (line in LINES) {
-            val k = line.count { open[it] }
-            if (k == 5) {
-                bingo++; line.forEach { lineCells += it }
-            } else if (k == 4) {
-                reach++; line.filterTo(reachCells) { !open[it] }
-            }
-        }
-        return Evaluation(open, bingo, reach, lineCells, reachCells)
-    }
+    fun evaluate(card: List<Int>, drawn: Collection<Int>): Evaluation = Judge.evaluate(card, drawn)
 
-    /** Picks a not-yet-drawn number uniformly, or null when all 75 are drawn. */
-    fun drawNext(drawn: Collection<Int>, random: Random = secureRandom): Int? {
-        val remain = (1..MAX).filter { it !in drawn }
+    /** Picks a not-yet-drawn number uniformly, or null when all are drawn. */
+    fun drawNext(drawn: Collection<Int>, random: Random = secureRandom, max: Int = MAX): Int? {
+        val remain = (1..max).filter { it !in drawn }
         return if (remain.isEmpty()) null else remain[random.nextInt(remain.size)]
     }
 

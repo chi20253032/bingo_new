@@ -14,15 +14,26 @@ android {
         applicationId = "io.github.chi20253032.bingo"
         minSdk = 26
         targetSdk = 37
-        versionCode = 2
-        versionName = "1.0.1"
+        versionCode = 3
+        versionName = "2.0.0"
+    }
+    // Set by CI from repository secrets. Without them the build falls back to this machine's debug key,
+    // which differs on every CI runner, so such APKs cannot update each other.
+    val keystore = System.getenv("BINGO_KEYSTORE")?.takeIf { file(it).exists() }
+    signingConfigs {
+        if (keystore != null) create("release") {
+            storeFile = file(keystore)
+            storePassword = System.getenv("BINGO_KEYSTORE_PASSWORD")
+            keyAlias = System.getenv("BINGO_KEY_ALIAS") ?: "bingo"
+            keyPassword = System.getenv("BINGO_KEYSTORE_PASSWORD")
+        }
     }
     buildTypes {
         release {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.getByName(if (keystore != null) "release" else "debug")
         }
     }
     compileOptions {

@@ -33,6 +33,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.text.style.TextDecoration
+import io.github.chi20253032.bingo.data.Settings
+import io.github.chi20253032.bingo.tr
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.focus.onFocusChanged
@@ -56,9 +62,12 @@ import io.github.chi20253032.bingo.core.Bingo
 import kotlin.math.sin
 import kotlin.random.Random
 
+/** Settings that change how cards and boards are drawn (size, marks). */
+val LocalLook = androidx.compose.runtime.staticCompositionLocalOf { Settings() }
+
 /** Big draw display: number inside a morphing Material shape, on a softer backdrop shape. */
 @Composable
-fun BingoBall(number: Int?, drawnCount: Int, rolling: Boolean, modifier: Modifier = Modifier) {
+fun BingoBall(number: Int?, drawnCount: Int, rolling: Boolean, modifier: Modifier = Modifier, max: Int = 75) {
     val cs = MaterialTheme.colorScheme
     val target = if (rolling) MaterialShapes.Gem else BALL_SHAPES[drawnCount % BALL_SHAPES.size]
     val backdrop = if (rolling) MaterialShapes.SoftBurst else listOf(MaterialShapes.Cookie12Sided, MaterialShapes.Sunny, MaterialShapes.Cookie9Sided)[drawnCount % 3]
@@ -67,8 +76,8 @@ fun BingoBall(number: Int?, drawnCount: Int, rolling: Boolean, modifier: Modifie
         if (rolling) while (true) spin.animateTo(spin.value + 360f, tween(1400, easing = LinearEasing))
         else spin.animateTo(0f, MaterialTheme_spring)
     }
-    val desc = number?.let { "${Bingo.letterOf(it)} $it" } ?: "READY"
-    Box(modifier.aspectRatio(1f).semantics { contentDescription = desc }, contentAlignment = Alignment.Center) {
+    val desc = number?.let { "${Bingo.letterOf(it, max)} $it" } ?: "READY"
+    Box(modifier.aspectRatio(1f).semantics { contentDescription = desc; if (!rolling) liveRegion = LiveRegionMode.Polite }, contentAlignment = Alignment.Center) {
         Box(Modifier.fillMaxSize().clip(rememberMorphingShape(backdrop, spin.value / 4)).background(cs.secondaryContainer))
         androidx.compose.foundation.layout.BoxWithConstraints(
             Modifier.fillMaxSize(0.8f).clip(rememberMorphingShape(target, if (rolling) spin.value else 0f)).background(cs.primary),
@@ -81,7 +90,7 @@ fun BingoBall(number: Int?, drawnCount: Int, rolling: Boolean, modifier: Modifie
                 Text("READY", color = cs.onPrimary, style = MaterialTheme.typography.displayMediumEmphasized.copy(fontSize = small * 1.6f))
             } else {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text(Bingo.letterOf(number).toString(), color = cs.onPrimary.copy(alpha = .85f), style = MaterialTheme.typography.headlineLargeEmphasized.copy(fontSize = small, lineHeight = small))
+                    Text(Bingo.letterOf(number, max).toString(), color = cs.onPrimary.copy(alpha = .85f), style = MaterialTheme.typography.headlineLargeEmphasized.copy(fontSize = small, lineHeight = small))
                     Text(
                         number.toString(), color = cs.onPrimary, fontWeight = FontWeight.Black,
                         style = MaterialTheme.typography.displayLargeEmphasized.copy(fontSize = big, lineHeight = big),
@@ -94,9 +103,12 @@ fun BingoBall(number: Int?, drawnCount: Int, rolling: Boolean, modifier: Modifie
 
 private val MaterialTheme_spring = androidx.compose.animation.core.spring<Float>(dampingRatio = 0.6f, stiffness = 200f)
 
-/** 75-number board: B I N G O rows of 15. */
+/** All numbers in five rows, one per letter. */
 @Composable
-fun HistoryBoard(drawn: List<Int>, modifier: Modifier = Modifier, cell: Dp = 22.dp) {
+fun HistoryBoard(drawn: List<Int>, modifier: Modifier = Modifier, cell: Dp = 22.dp, max: Int = 75) {
+    val look = LocalLook.current
+    val w = max / 5
+    val textSize = cell.value * (if (max == 75) .42f else .58f) * (if (look.bigNumbers) 1.2f else 1f)
     val cs = MaterialTheme.colorScheme
     val set = drawn.toHashSet()
     val last = drawn.lastOrNull()
@@ -106,18 +118,18 @@ fun HistoryBoard(drawn: List<Int>, modifier: Modifier = Modifier, cell: Dp = 22.
                 Box(Modifier.size(cell + 6.dp).clip(CircleShape).background(cs.primaryContainer), contentAlignment = Alignment.Center) {
                     Text(Bingo.LETTERS[r].toString(), color = cs.onPrimaryContainer, fontWeight = FontWeight.Bold, fontSize = (cell.value * .55f).sp)
                 }
-                for (c in 1..15) {
-                    val n = r * 15 + c
+                for (c in 1..w) {
+                    val n = r * w + c
                     val on = n in set
                     val isLast = n == last
-                    val scale by animateFloatAsState(if (isLast) 1.18f else 1f, MaterialTheme.motionScheme.fastSpatialSpec(), label = "s")
+                    val scale by animateFloatAsState(if (isLast) (if (max == 75) 1.18f else 1.06f) else 1f, MaterialTheme.motionScheme.fastSpatialSpec(), label = "s")
                     Box(
-                        Modifier.weight(1f).aspectRatio(1f).scale(scale)
-                            .clip(if (on) MaterialShapes.Cookie4Sided.toShape() else CircleShape)
+                        Modifier.weight(1f).aspectRatio(when (max) { 30 -> 2.4f; 50 -> 1.5f; else -> 1f }).scale(scale)
+                            .clip(if (!on) CircleShape else if (max == 75) MaterialShapes.Cookie4Sided.toShape() else RoundedCornerShape(10.dp))
                             .background(when { isLast -> cs.tertiary; on -> cs.primary; else -> cs.surfaceContainer }),
                         contentAlignment = Alignment.Center,
                     ) {
-                        Text(n.toString(), fontSize = (cell.value * .42f).sp, fontWeight = if (on) FontWeight.Bold else FontWeight.Medium,
+                        Text(n.toString(), fontSize = textSize.sp, lineHeight = textSize.sp, textDecoration = if (on && look.marks) TextDecoration.Underline else null, fontWeight = if (on) FontWeight.Bold else FontWeight.Medium,
                             color = when { isLast -> cs.onTertiary; on -> cs.onPrimary; else -> cs.onSurfaceVariant })
                     }
                 }
@@ -128,19 +140,22 @@ fun HistoryBoard(drawn: List<Int>, modifier: Modifier = Modifier, cell: Dp = 22.
 
 /** Participant 5x5 card. */
 @Composable
-fun CardGrid(card: List<Int>, eval: Bingo.Evaluation?, fresh: Int?, modifier: Modifier = Modifier) {
+fun CardGrid(card: List<Int>, eval: Bingo.Evaluation?, fresh: Int?, modifier: Modifier = Modifier, goal: List<Int>? = null, compact: Boolean = false, numberSize: Float = if (compact) 15f else 22f) {
     val cs = MaterialTheme.colorScheme
+    val look = LocalLook.current
+    val gap = if (compact) 3.dp else 6.dp
+    val target = goal?.takeIf { it.size < 25 }?.toSet()
     Column(
-        modifier.clip(RoundedCornerShape(32.dp)).background(cs.surfaceBright).padding(14.dp),
-        verticalArrangement = Arrangement.spacedBy(6.dp),
+        modifier.clip(RoundedCornerShape(if (compact) 20.dp else 32.dp)).background(cs.surfaceBright).padding(if (compact) 8.dp else 14.dp),
+        verticalArrangement = Arrangement.spacedBy(gap),
     ) {
-        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(gap)) {
             Bingo.LETTERS.forEach {
-                Text(it.toString(), Modifier.weight(1f).padding(vertical = 6.dp), textAlign = TextAlign.Center,
-                    color = cs.primary, style = MaterialTheme.typography.headlineMediumEmphasized)
+                Text(it.toString(), Modifier.weight(1f).padding(vertical = if (compact) 1.dp else 6.dp), textAlign = TextAlign.Center,
+                    color = cs.primary, style = if (compact) MaterialTheme.typography.titleMediumEmphasized else MaterialTheme.typography.headlineMediumEmphasized)
             }
         }
-        for (r in 0 until 5) Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        for (r in 0 until 5) Row(horizontalArrangement = Arrangement.spacedBy(gap)) {
             for (c in 0 until 5) {
                 val i = r * 5 + c
                 val n = card.getOrElse(i) { 0 }
@@ -152,7 +167,7 @@ fun CardGrid(card: List<Int>, eval: Bingo.Evaluation?, fresh: Int?, modifier: Mo
                     free -> MaterialShapes.Sunny.toShape()
                     inLine -> MaterialShapes.Cookie9Sided.toShape()
                     open -> CircleShape
-                    else -> RoundedCornerShape(16.dp)
+                    else -> RoundedCornerShape(if (compact) 10.dp else 16.dp)
                 }
                 val pop = remember { Animatable(1f) }
                 LaunchedEffect(open, fresh) { if (open && n == fresh) { pop.snapTo(.6f); pop.animateTo(1f, MaterialTheme_spring) } }
@@ -162,11 +177,16 @@ fun CardGrid(card: List<Int>, eval: Bingo.Evaluation?, fresh: Int?, modifier: Mo
                     Modifier.weight(1f).aspectRatio(1f).graphicsLayer { scaleX = pop.value; scaleY = pop.value }
                         .clip(shape).background(bg)
                         .then(if (reach) Modifier.border(3.dp, cs.tertiary, shape) else Modifier)
-                        .semantics { contentDescription = if (free) "FREE" else "$n ${if (open) "開いた" else ""}" },
+                        .clearAndSetSemantics { contentDescription = if (free) "FREE" else "$n" + (if (open) tr(" 開いた", " open") else "") + (if (reach) tr(" リーチ", " one away") else "") },
                     contentAlignment = Alignment.Center,
                 ) {
-                    Text(if (free) "FREE" else n.toString(), color = fg,
-                        style = if (free) MaterialTheme.typography.labelLargeEmphasized else MaterialTheme.typography.titleLargeEmphasized)
+                    val dim = target != null && i !in target && !open
+                    val base = numberSize
+                    val size = if (free) base * .56f else base * (if (look.bigNumbers) 1.35f else 1f)
+                    Text(if (free) "FREE" else n.toString(), color = if (dim) fg.copy(alpha = .4f) else fg, maxLines = 1, softWrap = false,
+                        style = MaterialTheme.typography.titleLargeEmphasized.copy(fontSize = size.sp, lineHeight = size.sp, letterSpacing = 0.sp))
+                    if (look.marks && open && !free) Text("✓", Modifier.align(Alignment.BottomCenter).padding(bottom = if (compact) 1.dp else 4.dp), color = fg,
+                        fontSize = (base * .5f).sp, lineHeight = (base * .55f).sp, fontWeight = FontWeight.Black)
                 }
             }
         }
@@ -193,7 +213,7 @@ fun QrCode(text: String, modifier: Modifier = Modifier) {
         Bitmap.createBitmap(px, m.width, m.height, Bitmap.Config.ARGB_8888).asImageBitmap()
     }
     Box(modifier.clip(RoundedCornerShape(20.dp)).background(Color.White).padding(10.dp)) {
-        Image(bmp, "参加用QRコード", Modifier.fillMaxSize(), contentScale = ContentScale.FillBounds,
+        Image(bmp, tr("参加用QRコード", "QR code to join"), Modifier.fillMaxSize(), contentScale = ContentScale.FillBounds,
             filterQuality = androidx.compose.ui.graphics.FilterQuality.None)
     }
 }
@@ -230,4 +250,36 @@ fun Modifier.tvFocus(shape: androidx.compose.ui.graphics.Shape = RoundedCornerSh
     val cs = MaterialTheme.colorScheme
     this.onFocusChanged { focused = it.hasFocus }.scale(s)
         .then(if (focused) Modifier.border(3.dp, cs.primary, shape) else Modifier)
+}
+
+/** Emoji reactions that float up and fade out. Add with [add]; drawn over everything else. */
+class FloatingReactions {
+    internal val items = androidx.compose.runtime.mutableStateListOf<Triple<Long, String, String>>()
+    private var next = 0L
+    fun add(e: String, name: String) { items += Triple(next++, e, name); if (items.size > 30) items.removeAt(0) }
+}
+
+@Composable
+fun FloatingReactionsLayer(r: FloatingReactions) {
+    androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize().clearAndSetSemantics {}) {
+        val h = maxHeight; val w = maxWidth
+        r.items.forEach { item ->
+            androidx.compose.runtime.key(item.first) {
+                val t = remember { Animatable(0f) }
+                val x = remember { Random.nextFloat() * .8f + .04f }
+                LaunchedEffect(Unit) { t.animateTo(1f, tween(3000)); r.items.remove(item) }
+                Column(
+                    Modifier.align(Alignment.BottomStart).graphicsLayer {
+                        translationX = (w * x).toPx(); translationY = -(h * .6f).toPx() * t.value
+                        alpha = (if (t.value < .1f) t.value * 10 else 1f - (t.value - .1f) / .9f).coerceIn(0f, 1f)
+                    },
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    Text(item.second, fontSize = 44.sp)
+                    if (item.third.isNotEmpty()) Text(item.third, Modifier.clip(CircleShape).background(MaterialTheme.colorScheme.inverseSurface).padding(horizontal = 10.dp, vertical = 2.dp),
+                        color = MaterialTheme.colorScheme.inverseOnSurface, style = MaterialTheme.typography.labelMedium)
+                }
+            }
+        }
+    }
 }

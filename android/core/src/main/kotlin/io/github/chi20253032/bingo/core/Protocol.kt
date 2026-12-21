@@ -17,13 +17,28 @@ sealed interface Msg {
     data object Rolling : Msg
     data class Draw(val n: Int, val drawn: List<Int>) : Msg
     data object Reset : Msg
+    /** Sent before the first [Sync] and whenever a new game starts. [game] identifies the game the cards belong to. */
+    data class RulesInfo(val game: String, val rules: Rules, val prizes: Int = 0) : Msg
+    data class Name(val name: String) : Msg
+    data class Prize(val rank: Int, val prize: String) : Msg
+    data object Kick : Msg
+    /** To displays only. */
+    data class Roster(val list: List<Row>, val prizes: List<String>) : Msg {
+        data class Row(val name: String, val bingo: Int, val reach: Int, val at: Int?, val rank: Int?, val prize: String?)
+    }
+
+    // both directions: participant registers cards; host returns the registered ones if they differ
+    data class Cards(val game: String, val cards: List<List<Int>>) : Msg
+    /** Participant -> host -> displays (with [name]). */
+    data class React(val e: String, val name: String? = null) : Msg
 
     // participant -> host
-    data class Hello(val name: String, val pid: String, val client: String? = null) : Msg
+    data class Hello(val name: String, val pid: String, val client: String? = null, val display: Boolean = false) : Msg
     data class Status(val pid: String, val reach: Int, val bingo: Int) : Msg
 
     companion object {
-        const val VERSION = 1
+        const val VERSION = 2
+        val REACTIONS = listOf("👏", "🎉", "😆", "😭", "🔥", "🙏")
         const val MAX_NAME = 20
     }
 }
@@ -40,8 +55,18 @@ object Protocol {
             Msg.Rolling -> mapOf("t" to "rolling")
             is Msg.Draw -> mapOf("t" to "draw", "n" to m.n, "drawn" to m.drawn)
             Msg.Reset -> mapOf("t" to "reset")
+            is Msg.RulesInfo -> mapOf("t" to "rules", "game" to m.game, "pattern" to m.rules.pattern.id, "cards" to m.rules.cards, "max" to m.rules.max, "prizes" to m.prizes)
+            is Msg.Name -> mapOf("t" to "name", "name" to m.name)
+            is Msg.Prize -> mapOf("t" to "prize", "rank" to m.rank, "prize" to m.prize)
+            Msg.Kick -> mapOf("t" to "kick")
+            is Msg.Roster -> mapOf("t" to "roster", "prizes" to m.prizes, "list" to m.list.map {
+                mapOf("name" to it.name, "bingo" to it.bingo, "reach" to it.reach, "at" to it.at, "rank" to it.rank, "prize" to it.prize)
+            })
+            is Msg.Cards -> mapOf("t" to "cards", "game" to m.game, "cards" to m.cards)
+            is Msg.React -> buildMap { put("t", "react"); put("e", m.e); m.name?.let { put("name", it) } }
             is Msg.Hello -> buildMap {
                 put("t", "hello"); put("name", m.name); put("pid", m.pid)
+                put("role", if (m.display) "display" else "player")
                 m.client?.let { put("client", it) }
             }
             is Msg.Status -> mapOf("t" to "status", "pid" to m.pid, "reach" to m.reach, "bingo" to m.bingo)
@@ -67,8 +92,26 @@ object Protocol {
                 name = (str("name") ?: "").trim().ifEmpty { "ゲスト" }.take(Msg.MAX_NAME),
                 pid = str("pid") ?: return null,
                 client = str("client"),
+                display = str("role") == "display",
             )
             "status" -> Msg.Status(str("pid") ?: return null, int("reach") ?: 0, int("bingo") ?: 0)
+            "rules" -> Msg.RulesInfo(str("game") ?: return null, Rules.of(str("pattern"), int("cards"), int("max")), int("prizes") ?: 0)
+            "name" -> Msg.Name((str("name") ?: return null).take(Msg.MAX_NAME))
+            "prize" -> Msg.Prize(int("rank") ?: 0, (str("prize") ?: "").take(40))
+            "kick" -> Msg.Kick
+            "cards" -> Msg.Cards(
+                str("game") ?: return null,
+                (o["cards"] as? List<*>)?.map { c -> (c as? List<*>)?.map { (it as? Number)?.toInt() ?: -1 } ?: return null } ?: return null,
+            )
+            "react" -> str("e")?.takeIf { it in Msg.REACTIONS }?.let { Msg.React(it, str("name")?.take(Msg.MAX_NAME)) }
+            "roster" -> Msg.Roster(
+                (o["list"] as? List<*>)?.take(50)?.mapNotNull { r ->
+                    val x = r as? Map<*, *> ?: return@mapNotNull null
+                    fun n(k: String) = (x[k] as? Number)?.toInt()
+                    Msg.Roster.Row((x["name"] as? String ?: "").take(Msg.MAX_NAME), n("bingo") ?: 0, n("reach") ?: 0, n("at"), n("rank"), (x["prize"] as? String)?.take(40))
+                } ?: emptyList(),
+                (o["prizes"] as? List<*>)?.mapNotNull { (it as? String)?.take(40) } ?: emptyList(),
+            )
             else -> null
         }
     }

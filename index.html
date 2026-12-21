@@ -5,6 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#FEF7FF">
 <title>BINGO</title>
+<meta name="description" content="みんなで遊べるビンゴ。スマホ、テレビ、紙のカードで。">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<script src="rules.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wght,ROND@6..144,100..1000,0..100&family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
@@ -583,6 +588,67 @@ button.item:active{border-radius:24px}
 .bgm-fab.playing{animation:none;border-radius:50%}
 .card.outlined{background:var(--md-sys-color-surface-bright);box-shadow:none}
 .celebrate .burst{clip-path:var(--shape-sunny)}
+/* ================= v2 ================= */
+.rulechip{border:none;font:inherit;font-size:14px;font-weight:500;cursor:pointer}
+.autobar{width:100%;height:4px;border-radius:2px;overflow:hidden;position:relative;visibility:hidden}
+.autobar.run{visibility:visible;background:var(--md-sys-color-secondary-container)}
+.autobar.run::after{content:"";position:absolute;inset:0;background:var(--md-sys-color-tertiary);transform-origin:left;animation:autofill var(--sec,10s) linear forwards}
+@keyframes autofill{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.ftb .bar .icon-btn.on{background:var(--md-sys-color-primary);color:var(--md-sys-color-on-primary)}
+.item.col{flex-direction:column;align-items:stretch;gap:10px}
+.patgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
+.pat{font:inherit;font-size:13px;font-weight:500;border:none;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px 6px;border-radius:16px;
+  background:var(--md-sys-color-surface-bright);color:var(--md-sys-color-on-surface);transition:border-radius .35s var(--md-sys-motion-spring-fast-spatial),background .2s}
+.pat.sel{background:var(--md-sys-color-primary);color:var(--md-sys-color-on-primary);border-radius:28px}
+.pg{display:grid;grid-template-columns:repeat(5,8px);gap:2px}
+.pg i{width:8px;height:8px;border-radius:3px;background:currentColor;opacity:.2}
+.pg i.on{opacity:1;border-radius:50%}
+textarea.ta{width:100%;min-height:104px;font:inherit;font-size:16px;line-height:24px;color:var(--md-sys-color-on-surface);background:transparent;border:1px solid var(--md-sys-color-outline);border-radius:12px;padding:12px 16px;resize:vertical}
+textarea.ta:focus{outline:2px solid var(--md-sys-color-primary);outline-offset:-1px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+.stat{background:var(--md-sys-color-primary-container);color:var(--md-sys-color-on-primary-container);border-radius:20px;padding:14px 12px;display:flex;flex-direction:column;gap:4px;min-width:0}
+.stat b{font-size:20px;line-height:26px;font-weight:600}.stat span{font-size:12px;line-height:16px}
+.sheet .item{background:var(--md-sys-color-surface-bright)}
+.play{max-width:none}
+.play>*{max-width:560px}
+.play>.cards{max-width:1100px;width:100%}
+.cards{display:grid;gap:12px;justify-content:center;grid-template-columns:minmax(0,560px)}
+@media (min-width:700px){.cards.n2,.cards.n3,.cards.n4{grid-template-columns:repeat(2,minmax(0,460px))}}
+@media (max-width:699px){.cards.n2,.cards.n3,.cards.n4{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .cards:not(.n1) .bcard{padding:6px;gap:3px;border-radius:20px}.cards:not(.n1) .cell{font-size:4.4vw;border-radius:10px}.cards:not(.n1) .cell.open{border-radius:50%}.cards:not(.n1) .cell.free{font-size:2.3vw}.cards:not(.n1) .bcard .h{font-size:4.6vw}}
+.cell.off:not(.open):not(.free){opacity:.45}
+.reacts{display:flex;gap:4px;flex-wrap:wrap;justify-content:center}
+.react{width:48px;height:48px;border:none;border-radius:24px;font-size:24px;cursor:pointer;background:var(--md-sys-color-surface-bright);transition:border-radius .3s var(--md-sys-motion-spring-fast-spatial)}
+.react:active{border-radius:14px}
+.floaty{position:fixed;bottom:40px;z-index:80;pointer-events:none;display:flex;flex-direction:column;align-items:center;animation:floaty 3.1s ease-out forwards}
+.floaty b{font-size:44px}.floaty small{font-size:13px;font-weight:600;padding:2px 10px;border-radius:12px;background:var(--md-sys-color-inverse-surface);color:var(--md-sys-color-inverse-on-surface)}
+.floaty small:empty{display:none}
+@keyframes floaty{0%{transform:translateY(40px) scale(.4);opacity:0}15%{transform:none;opacity:1}100%{transform:translateY(-55vh);opacity:0}}
+/* Marks and size options */
+:root.marks .cell.open:not(.free)::after,:root.marks .board .c.on::after{content:"✓";position:absolute;right:12%;top:4%;font-size:.5em;font-weight:900}
+:root.marks .board .c{position:relative}
+:root.bignum .cell{font-size:clamp(24px,8.4vw,42px)}
+:root.bignum .cards:not(.n1) .cell{font-size:clamp(17px,5.4vw,34px)}
+:root.bignum .cell.free{font-size:clamp(12px,3.4vw,16px)!important}
+:root.bignum .board .c{font-size:clamp(12px,1.8vw,19px)}
+:focus-visible{outline:3px solid var(--md-sys-color-secondary);outline-offset:2px}
+.switch input:focus-visible~.track{outline:3px solid var(--md-sys-color-secondary);outline-offset:2px}
+/* Fewer columns: flatter cells so the board keeps its height */
+.board[data-max="50"] .c{aspect-ratio:1.5}.board[data-max="30"] .c{aspect-ratio:2.5}
+.board[data-max="50"] .c.latest,.board[data-max="30"] .c.latest{transform:scale(1.06)}
+.disp .board .c{font-size:clamp(11px,1.2vw,26px)}
+/* Display */
+#scr-display{height:100dvh;min-height:0;overflow:hidden}
+.disp{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px;padding:16px}
+.disp .stage{justify-content:center;min-height:0;border-radius:32px;gap:2vh;container-type:size}
+.disp .ball-wrap{width:min(66cqh,88cqw)}
+.disp .ball .num{font-size:min(29cqh,38cqw)}.disp .ball .num.idle{font-size:min(12cqh,15cqw)}.disp .ball .letter{font-size:min(8cqh,10cqw)}
+.disp .right{display:flex;flex-direction:column;gap:12px;min-height:0}
+.disp .right .fill{flex:1;min-height:0;overflow:hidden}
+.disp .roomcode{font-size:clamp(28px,4.4vw,64px)}
+.disp .qr{width:clamp(84px,17vh,180px);height:clamp(84px,17vh,180px)}
+@media (max-width:760px),(orientation:portrait){#scr-display{height:auto;min-height:100dvh;overflow:auto}.disp{grid-template-columns:1fr;grid-template-rows:auto auto}.disp .stage{container-type:inline-size}.disp .ball-wrap{width:80cqw}.disp .ball .num{font-size:34cqw}.disp .ball .num.idle{font-size:14cqw}.disp .ball .letter{font-size:9cqw}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}.autobar.run::after{animation-duration:var(--sec,10s)!important}.floaty{animation-duration:3s!important}}
 </style>
 </head>
 <body>
@@ -591,6 +657,7 @@ button.item:active{border-radius:24px}
 <section class="screen active" id="scr-home">
   <header class="topbar">
     <div class="title" style="padding-left:12px">BINGO</div>
+    <button class="icon-btn ripple" data-act="history" title="記録"><span class="msr">history</span></button>
     <button class="icon-btn ripple" data-act="theme" title="テーマ"><span class="msr">palette</span></button>
     <button class="icon-btn ripple" data-act="bgm" title="BGM"><span class="msr">music_note</span></button>
   </header>
@@ -599,7 +666,7 @@ button.item:active{border-radius:24px}
     <div class="hero2">
       <div>
         <h2>ビンゴしよう</h2>
-        <p class="body-large">1〜75 の数字で遊ぶ定番ゲーム。スマホを配って遊ぶことも、紙のカードで遊ぶこともできます。</p>
+        <p class="body-large">スマホを配って遊ぶことも、紙のカードで遊ぶこともできます。ルールや景品も選べます。</p>
       </div>
       <div class="hero-shape" aria-hidden="true"><span>75</span></div>
     </div>
@@ -613,6 +680,11 @@ button.item:active{border-radius:24px}
       <button class="item ripple" data-go="online-join">
         <span class="lead big t2"><span class="msr">qr_code_scanner</span></span>
         <span class="txt"><span class="t" style="display:block">参加する</span><span class="st">ルームコードで参加。当たった数字は自動で開く</span></span>
+        <span class="msr trail">chevron_right</span>
+      </button>
+      <button class="item ripple" data-go="online-display">
+        <span class="lead big t3"><span class="msr">tv</span></span>
+        <span class="txt"><span class="t" style="display:block">画面に映す</span><span class="st">テレビやプロジェクターに抽選を大きく表示。操作はホストの端末で</span></span>
         <span class="msr trail">chevron_right</span>
       </button>
     </div>
@@ -642,7 +714,8 @@ button.item:active{border-radius:24px}
       <div class="stage" id="stage">
         <div class="meta">
           <span class="chip sel"><span class="msr">tag</span><span id="countChip">0 / 75</span></span>
-          <span class="chip assist hidden" id="playersChip"><span class="msr">group</span><span id="playersCount">0</span>人</span>
+          <button class="chip tert rulechip ripple" id="ruleChipBtn" title="ルールと景品"><span class="msr">grid_on</span><span id="ruleChip"></span></button>
+          <span class="chip assist hidden" id="playersChip"><span class="msr">group</span><span id="playersCount">0</span></span>
           <button class="icon-btn hidden" id="btnFsExit" title="閉じる"><span class="msr">close_fullscreen</span></button>
         </div>
         <div class="ball-wrap">
@@ -657,10 +730,12 @@ button.item:active{border-radius:24px}
           <div class="bar">
             <button class="icon-btn ripple" id="btnUndo" title="1つ取り消し"><span class="msr">undo</span></button>
             <button class="icon-btn ripple" id="btnReset" title="リセット"><span class="msr">restart_alt</span></button>
+            <button class="icon-btn ripple" id="btnAuto" title="自動で抽選"><span class="msr">play_arrow</span></button>
             <button class="icon-btn ripple" id="btnFs2" title="全画面"><span class="msr">fullscreen</span></button>
           </div>
-          <button class="fab ripple" id="btnDraw"><span class="msr">casino</span>抽選</button>
+          <button class="fab ripple" id="btnDraw"><span class="msr">casino</span><span>抽選</span></button>
         </div>
+        <div class="autobar" id="autoBar" aria-hidden="true"></div>
         <div class="label-medium muted">スペース / Enter で抽選・F で全画面</div>
         <div class="wavy" id="wavyProg" aria-hidden="true"></div>
       </div>
@@ -676,7 +751,7 @@ button.item:active{border-radius:24px}
           </div>
           <div class="row" style="flex-wrap:nowrap;align-items:center">
             <div class="qr hidden" id="qrBox"><img id="qrImg" alt="参加用QRコード"></div>
-            <div class="body-medium" style="opacity:.85">QRコードを読み取るか、「オンライン・参加」でコードを入力</div>
+            <div class="body-medium" style="opacity:.85">QRコードを読み取るか、「参加する」でコードを入力。「画面に映す」でテレビにも出せます</div>
           </div>
         </div>
 
@@ -689,9 +764,17 @@ button.item:active{border-radius:24px}
           <div class="board" id="board"></div>
         </div>
 
-        <div class="hidden" id="winnersCard">
-          <div class="sh">ビンゴ・リーチ</div>
-          <div class="group" id="winners"></div>
+        <div class="hidden" id="prizeCard">
+          <div class="sh">景品</div>
+          <div class="group" id="prizeList"></div>
+        </div>
+        <div class="hidden" id="rosterCard">
+          <div class="sh">参加者</div>
+          <div class="group" id="roster"></div>
+        </div>
+        <div class="row" style="padding-top:16px">
+          <button class="btn filled ripple" id="btnRules"><span class="msr">tune</span><span>ルールと景品</span></button>
+          <button class="btn tonal ripple" id="btnShare"><span class="msr">share</span><span>結果を共有</span></button>
         </div>
 
         <div class="sh">設定</div>
@@ -702,6 +785,8 @@ button.item:active{border-radius:24px}
             <span class="switch"><input type="checkbox" id="optSfx" checked><span class="track"></span><span class="thumb"></span></span></label>
           <label class="item"><span class="lead"><span class="msr">record_voice_over</span></span><span class="txt"><span class="t" style="display:block">読み上げ</span><span class="st">「B の 5」のように音声で</span></span>
             <span class="switch"><input type="checkbox" id="optVoice"><span class="track"></span><span class="thumb"></span></span></label>
+          <div class="item col"><span class="t">読み上げの声</span><div class="seg" id="segVoice"><button data-s="normal">ふつう</button><button data-s="slow">ゆっくり</button><button data-s="high">高め</button><button data-s="low">低め</button></div></div>
+          <div class="item col"><span class="t">自動抽選の間隔</span><div class="seg" id="segAuto"><button data-s="5">5秒</button><button data-s="10">10秒</button><button data-s="20">20秒</button><button data-s="30">30秒</button></div></div>
         </div>
       </div>
     </div>
@@ -712,17 +797,18 @@ button.item:active{border-radius:24px}
 <section class="screen" id="scr-join">
   <header class="topbar">
     <button class="icon-btn ripple" data-act="home" title="戻る"><span class="msr">arrow_back</span></button>
-    <div class="title">ルームに参加</div>
+    <div class="title" id="joinTitle">ルームに参加</div>
     <button class="icon-btn ripple" data-act="theme" title="テーマ"><span class="msr">palette</span></button>
     <button class="icon-btn ripple" data-act="bgm" title="BGM"><span class="msr">music_note</span></button>
   </header>
-  <div class="flex-title" style="max-width:520px"><h1>ルームに参加</h1><p>ホストの画面に表示されたコードを入力</p></div>
+  <div class="flex-title" style="max-width:520px"><h1 id="joinH1">ルームに参加</h1><p id="joinSub">ホストの画面に表示されたコードを入力</p></div>
   <main class="wrap" style="max-width:520px">
     <div class="panel join-panel">
       <div class="field code"><input id="inCode" maxlength="6" placeholder=" " autocomplete="off" autocapitalize="characters" aria-label="コード"><label for="inCode">コード</label></div>
-      <div class="field"><input id="inName" maxlength="20" placeholder=" " autocomplete="nickname"><label for="inName">ニックネーム</label></div>
-      <button class="btn filled md ripple" id="btnJoin" style="margin-top:8px"><span class="msr">sports_esports</span>参加する</button>
-      <div class="row hidden" id="joinLoading" style="justify-content:center"><div class="loader"><i></i></div><span class="body-medium muted">接続中…</span></div>
+      <div class="field" id="nameField"><input id="inName" maxlength="20" placeholder=" " autocomplete="nickname"><label for="inName">ニックネーム</label></div>
+      <button class="btn filled md ripple" id="btnJoin" style="margin-top:8px"><span class="msr">sports_esports</span><span id="btnJoinTxt">参加する</span></button>
+      <div class="row hidden" id="joinLoading" style="justify-content:center"><div class="loader"><i></i></div><span class="body-medium muted" id="joinStatus" role="status">接続中…</span></div>
+      <div class="hidden" id="joinHelp"><div class="title-medium">つながりにくいときは</div><div class="body-medium muted">ホストと同じWi-Fiにつなぐ、モバイル回線に切り替える、VPNを切る、のどれかを試してください。学校や会社のWi-Fiでは通信が止められていることがあります。このまま自動で試し続けます。</div></div>
     </div>
   </main>
 </section>
@@ -746,16 +832,45 @@ button.item:active{border-radius:24px}
         </div>
       </div>
       <div class="statusbar">
-        <span class="chip assist"><span class="msr">tag</span><span id="pCount">0</span> 個抽選済み</span>
-        <span class="chip assist" id="pOpen"><span class="msr">check_circle</span><span id="pOpenN">1</span> マス</span>
-        <span class="chip tert hidden" id="pReach"><span class="msr">bolt</span>リーチ <span id="pReachN">0</span></span>
-        <span class="chip tert hidden" id="pBingo"><span class="msr">emoji_events</span>ビンゴ <span id="pBingoN">0</span></span>
+        <span class="chip assist"><span class="msr">grid_on</span><span id="pRule"></span></span>
+        <span class="chip assist"><span class="msr">tag</span><span id="pCount">0</span> <span>個抽選済み</span></span>
+        <span class="chip assist" id="pOpen"><span class="msr">check_circle</span><span id="pOpenN">1</span> <span>マス</span></span>
+        <span class="chip tert hidden" id="pReach"><span class="msr">bolt</span><span>リーチ</span> <span id="pReachN">0</span></span>
+        <span class="chip tert hidden" id="pBingo"><span class="msr">emoji_events</span><span>ビンゴ</span> <span id="pBingoN">0</span></span>
+        <span class="chip sel hidden" id="pWon"><span class="msr">redeem</span><span id="pWonT"></span></span>
       </div>
-      <div class="bcard" id="bcard"></div>
+      <div class="cards n1" id="cards"></div>
+      <div class="reacts hidden" id="reactBar"></div>
       <div class="body-medium muted" style="text-align:center">当たった数字は自動で開きます</div>
     </div>
   </main>
 </section>
+
+<!-- ===================== DISPLAY (TV / projector) ===================== -->
+<section class="screen" id="scr-display">
+  <header class="topbar always">
+    <button class="icon-btn ripple" data-act="leave" title="退出"><span class="msr">arrow_back</span></button>
+    <div class="title">BINGO</div>
+    <span class="status-dot wait" id="dispDot"></span><span class="body-medium muted" id="dispStatus" style="padding:0 8px"></span>
+    <button class="icon-btn ripple" data-act="theme" title="テーマ"><span class="msr">palette</span></button>
+    <button class="icon-btn ripple" data-act="bgm" title="BGM"><span class="msr">music_note</span></button>
+    <button class="icon-btn ripple" id="dFs" title="全画面"><span class="msr">fullscreen</span></button>
+  </header>
+  <main class="disp">
+    <div class="stage">
+      <div class="ball-wrap"><div class="ball-bg" id="dBg"></div><div class="ball" id="dBall"><div class="letter" id="dLetter"></div><div class="num idle" id="dNum">READY</div></div></div>
+      <div class="lastrow" id="dLast"></div>
+    </div>
+    <div class="right">
+      <div class="panel primary row" style="flex-wrap:nowrap"><div class="qr hidden" id="dQr"><img alt="QR"></div>
+        <div style="min-width:0"><div class="label-large">参加はこちら</div><div class="roomcode" id="dCode"></div>
+          <div class="row" style="gap:8px;margin-top:10px"><span class="chip sel" id="dCount"></span><span class="chip tert" id="dRule"></span></div></div></div>
+      <div class="panel"><div class="board" id="dBoard"></div></div>
+      <div class="group fill" id="dRoster"></div>
+    </div>
+  </main>
+</section>
+<div class="sr" id="srLive" aria-live="polite"></div>
 
 <!-- ===================== OVERLAYS ===================== -->
 <div class="scrim" id="scrim"></div>
@@ -781,9 +896,31 @@ button.item:active{border-radius:24px}
     <label class="switch"><input type="checkbox" id="bgmLoop" checked><span class="track"></span><span class="thumb"></span></label></div>
 </div>
 
+<div class="sheet" id="rulesSheet" role="dialog" aria-label="ルールと景品">
+  <div class="handle"></div>
+  <div class="headline-small emph">ルールと景品</div>
+  <div class="title-medium section-label">そろえる形</div>
+  <div class="patgrid" id="patGrid"></div>
+  <div class="title-medium section-label">1人のカード枚数</div>
+  <div class="seg" id="segCards"><button data-s="1">1枚</button><button data-s="2">2枚</button><button data-s="3">3枚</button><button data-s="4">4枚</button></div>
+  <div class="title-medium section-label">使う数字</div>
+  <div class="seg" id="segMax"><button data-s="30">1–30</button><button data-s="50">1–50</button><button data-s="75">1–75</button></div>
+  <div class="title-medium section-label" id="prizeLabel">景品(1行に1つ、ビンゴした順)</div>
+  <textarea class="ta" id="prizeText" aria-labelledby="prizeLabel"></textarea>
+  <div class="body-medium muted" style="margin:4px 0 16px">同じ数字で同時にビンゴした場合は、先に参加した人が上の順位になります。</div>
+  <button class="btn filled md ripple" id="rulesApply" style="width:100%"><span class="msr">check</span><span>この内容にする</span></button>
+</div>
+
+<div class="sheet" id="histSheet" role="dialog" aria-label="記録">
+  <div class="handle"></div>
+  <div class="row"><span class="headline-small emph">過去のゲーム</span><span class="spacer"></span><button class="btn text ripple" id="histClear">記録を消す</button></div>
+  <div class="stats" id="histStats"></div>
+  <div class="group" id="histList"></div>
+</div>
+
 <div class="sheet" id="themeSheet" role="dialog" aria-label="テーマ">
   <div class="handle"></div>
-  <div class="headline-small emph">テーマ</div>
+  <div class="headline-small emph">テーマと表示</div>
   <div class="title-medium section-label">カラー</div>
   <div class="swatches" id="swatches"></div>
   <div class="title-medium section-label">スタイル</div>
@@ -798,12 +935,20 @@ button.item:active{border-radius:24px}
     <button data-m="light"><span class="msr">light_mode</span>ライト</button>
     <button data-m="dark"><span class="msr">dark_mode</span>ダーク</button>
   </div>
+  <div class="title-medium section-label">言語</div>
+  <div class="seg" id="segLang"><button data-s="auto">自動</button><button data-s="ja">日本語</button><button data-s="en">English</button></div>
+  <div class="title-medium section-label">見やすさ</div>
+  <div class="group">
+    <label class="item"><span class="txt"><span class="t" style="display:block">数字を大きく</span><span class="st">カードと履歴の文字を大きくする</span></span><span class="switch"><input type="checkbox" id="optBig"><span class="track"></span><span class="thumb"></span></span></label>
+    <label class="item"><span class="txt"><span class="t" style="display:block">開いたマスに印を付ける</span><span class="st">色だけでなく ✓ でも区別する</span></span><span class="switch"><input type="checkbox" id="optMarks"><span class="track"></span><span class="thumb"></span></span></label>
+  </div>
   <div class="body-medium muted" id="themeNote" style="margin-top:16px"></div>
 </div>
 
 <div class="dialog" id="dlg" role="alertdialog">
   <div class="hd"><span class="msr" id="dlgIcon">help</span><div class="headline-small" id="dlgTitle"></div></div>
   <div class="body-medium muted" id="dlgText"></div>
+  <div class="field hidden" id="dlgField"><input id="dlgInput" maxlength="20" aria-labelledby="dlgTitle"></div>
   <div class="actions"><button class="btn text ripple" id="dlgNo">キャンセル</button><button class="btn text ripple" id="dlgYes">OK</button></div>
 </div>
 
@@ -839,10 +984,9 @@ try{
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const LET = "BINGO";
-const letterOf = n => LET[Math.floor((n-1)/15)];
 const shuffle = a => { for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]];} return a; };
 const PEER_PREFIX = "m3e-bingo-room-";
-const PROTO_V = 1; // docs/PROTOCOL.md
+const PROTO_V = 2; // docs/PROTOCOL.md
 const msgOut = m => Object.assign({v:PROTO_V}, m);
 const msgIn = d => { if(typeof d==="string"){ try{ return JSON.parse(d); }catch{ return null; } } return d; };
 
@@ -871,6 +1015,39 @@ const BALL_SEQ=["circle","cookie12","soft4","gem","cookie","circle"];
 /* ---- Persisted settings ---- */
 const store={ get(k,d){ try{ const v=localStorage.getItem("bingo.opt."+k); return v==null?d:JSON.parse(v);}catch{return d;} }, set(k,v){ try{localStorage.setItem("bingo.opt."+k,JSON.stringify(v));}catch{} } };
 
+/* ---- Language (Japanese source text, English dictionary for static markup) ---- */
+const isEn = () => { const l=store.get("lang","auto"); return l==="en" || (l==="auto" && !/^ja/i.test(navigator.language||"ja")); };
+const tr = (ja,en) => isEn()?en:ja;
+const EN={
+"テーマ":"Theme","戻る":"Back","退出":"Leave","閉じる":"Close","全画面":"Full screen","みんなで遊べるビンゴ":"Bingo for everyone","ビンゴしよう":"Let's play bingo",
+"スマホを配って遊ぶことも、紙のカードで遊ぶこともできます。ルールや景品も選べます。":"Play on phones or with paper cards. Choose your own rules and prizes.",
+"オンライン":"Online","ホストになる":"Host a game","抽選して大画面に表示。参加者のカードに自動で配信":"Draw numbers and send them to every player's card",
+"参加する":"Join","ルームコードで参加。当たった数字は自動で開く":"Join with a room code. Your numbers open by themselves",
+"画面に映す":"Use as a display","テレビやプロジェクターに抽選を大きく表示。操作はホストの端末で":"Show the draw on a TV or projector while the host controls it",
+"オフライン":"Offline","抽選機として使う":"Number caller","数字を表示するだけ。紙のカード向け":"Just shows the numbers, for paper cards","記録":"History",
+"1つ取り消し":"Undo last","リセット":"Start over","自動で抽選":"Draw automatically","ルールと景品":"Rules and prizes","抽選":"Draw","抽選操作":"Draw controls","結果を共有":"Share results",
+"スペース / Enter で抽選・F で全画面":"Space / Enter to draw, F for full screen","ルームコード":"Room code","参加リンクをコピー":"Copy join link",
+"QRコードを読み取るか、「参加する」でコードを入力。「画面に映す」でテレビにも出せます":"Scan the QR code, or choose Join and enter the code. Use as a display shows the draw on a TV",
+"抽選履歴":"Drawn numbers","出た数字":"Numbers","参加者":"Players","景品":"Prizes","設定":"Settings","抽選演出":"Draw animation","数字がルーレットのように回る":"Numbers spin like a roulette",
+"効果音":"Sound effects","ドラムロールと決定音":"Drum roll and hit","読み上げ":"Voice","「B の 5」のように音声で":"Calls out each number","自動抽選の間隔":"Automatic draw every","読み上げの声":"Voice style",
+"5秒":"5 s","10秒":"10 s","20秒":"20 s","30秒":"30 s","ふつう":"Normal","ゆっくり":"Slow","高め":"High","低め":"Low",
+"コード":"Code","ニックネーム":"Nickname","つながりにくいときは":"Having trouble connecting?",
+"ホストと同じWi-Fiにつなぐ、モバイル回線に切り替える、VPNを切る、のどれかを試してください。学校や会社のWi-Fiでは通信が止められていることがあります。このまま自動で試し続けます。":"Try the same Wi-Fi as the host, switch to mobile data, or turn off your VPN. School and office Wi-Fi may block the connection. We will keep trying.",
+"最新の数字":"Latest number","個抽選済み":"drawn","マス":"open","リーチ":"Reach","ビンゴ":"Bingo","当たった数字は自動で開きます":"Your numbers open by themselves",
+"音楽ファイルを追加":"Add music files","抽選中は音量を下げる":"Lower volume while drawing","ドラムロールを聞きやすく":"So the drum roll stands out","ループ再生":"Loop","音量":"Volume",
+"テーマと表示":"Theme and display","カラー":"Color","スタイル":"Style","標準":"Standard","ビビッド":"Vibrant","モード":"Mode","自動":"Auto","ライト":"Light","ダーク":"Dark","言語":"Language","見やすさ":"Readability",
+"数字を大きく":"Larger numbers","カードと履歴の文字を大きくする":"On cards and the board","開いたマスに印を付ける":"Mark open squares","色だけでなく ✓ でも区別する":"Adds a ✓ so color isn't the only cue",
+"ルール":"Rules","そろえる形":"Pattern to complete","1人のカード枚数":"Cards per player","1枚":"1","2枚":"2","3枚":"3","4枚":"4","使う数字":"Numbers used","景品(1行に1つ、ビンゴした順)":"Prizes (one per line, in winning order)",
+"同じ数字で同時にビンゴした場合は、先に参加した人が上の順位になります。":"If several players win on the same number, whoever joined first ranks higher.","この内容にする":"Apply","過去のゲーム":"Past games","記録を消す":"Clear history","キャンセル":"Cancel","参加はこちら":"Join here",
+};
+function applyLang(root=document.body){
+  const en=isEn(); document.documentElement.lang=en?"en":"ja";
+  const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>/^(SCRIPT|STYLE)$/.test(n.parentNode.nodeName)?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});
+  const swap=(cur,o,set)=>{ const t=cur.trim(); if(en){ if(EN[t]!==undefined) { o.ja=t; o.en=EN[t]; set(cur.replace(t,EN[t])); } } else if(o.ja&&t===o.en) set(cur.replace(t,o.ja)); };
+  for(let n;n=w.nextNode();){ n.__l=n.__l||{}; swap(n.nodeValue,n.__l,v=>n.nodeValue=v); }
+  root.querySelectorAll("[title],[aria-label],[placeholder]").forEach(el=>{ el.__l=el.__l||{}; ["title","aria-label","placeholder"].forEach(a=>{ const v=el.getAttribute(a); if(v){ el.__l[a]=el.__l[a]||{}; swap(v,el.__l[a],x=>el.setAttribute(a,x)); } }); });
+}
+
 /* ---- Theme (M3 dynamic color) ---- */
 const SEEDS=["#6750A4","#0B57D0","#146C2E","#B3261E","#C2185B","#E8710A","#00696D","#5C5F00"];
 const theme={ seed:store.get("seed","#6750A4"), variant:store.get("variant","tonal"), mode:store.get("mode","system") };
@@ -881,7 +1058,7 @@ function applyTheme(){
   document.documentElement.style.colorScheme = dark?"dark":"light";
   let ok=false; if(window.__applyDynamic){ try{ ok=window.__applyDynamic(theme.seed,theme.variant,dark); }catch(e){ console.warn(e); } }
   const note=document.getElementById("themeNote");
-  if(note) note.textContent = ok? "Material の動的カラーでパレットを生成しています" : "カラーライブラリを読み込み中(オフライン時は既定色)";
+  if(note) note.textContent = ok? tr("Material の動的カラーでパレットを生成しています","Colors are generated with Material dynamic color") : tr("カラーライブラリを読み込み中(オフライン時は既定色)","Loading the color library (default colors when offline)");
   requestAnimationFrame(()=>{ const c=getComputedStyle(document.documentElement).getPropertyValue("--md-sys-color-surface").trim(); document.querySelector('meta[name=theme-color]').content=c||"#FEF7FF"; });
 }
 addEventListener("dynamic-color-ready",applyTheme);
@@ -901,6 +1078,11 @@ addEventListener("scroll",()=>$$(".topbar").forEach(t=>{ t.classList.toggle("scr
 let snackT;
 function snack(msg,ms=2800){ const s=$("#snack"); s.textContent=msg; s.classList.add("show"); clearTimeout(snackT); snackT=setTimeout(()=>s.classList.remove("show"),ms); }
 
+async function promptDlg(title,value){
+  const f=$("#dlgField"), i=$("#dlgInput"); f.classList.remove("hidden"); i.value=value; setTimeout(()=>i.select(),200);
+  i.onkeydown=e=>{ if(e.key==="Enter"){ e.preventDefault(); $("#dlgYes").click(); } };
+  const ok=await confirmDlg(title,"","edit"); f.classList.add("hidden"); return ok?i.value:null;
+}
 function confirmDlg(title,text,icon="help",yes="OK"){
   return new Promise(res=>{
     $("#dlgTitle").textContent=title; $("#dlgText").textContent=text; $("#dlgIcon").textContent=icon; $("#dlgYes").textContent=yes;
@@ -921,7 +1103,7 @@ $$(".sheet").forEach(sh=>{
 });
 $("#scrim").onclick=()=>{ if($("#dlg").classList.contains("open")) $("#dlgNo").click(); else closeOverlays(); };
 
-function show(id){ $$(".screen").forEach(s=>s.classList.toggle("active",s.id===id)); scrollTo(0,0); $("#bgmFab").classList.toggle("hidden", id==="scr-home"); }
+function show(id){ $$(".screen").forEach(s=>s.classList.toggle("active",s.id===id)); scrollTo(0,0); $("#bgmFab").classList.toggle("hidden", id==="scr-home"||id==="scr-display"); }
 
 // Wavy progress indicator (M3E)
 const wavy={p:0,shown:0,raf:0};
@@ -978,12 +1160,18 @@ const sfx={
 /* ---- BGM: built-in generative tracks + user files ---- */
 const N = (m)=>440*Math.pow(2,(m-69)/12);
 const BUILTIN=[
-  {id:"pop", name:"Party Pop", desc:"明るいパーティー", icon:"celebration", bpm:124,
+  {id:"pop", name:"Party Pop", desc:"明るいパーティー",descEn:"Bright and cheerful", icon:"celebration", bpm:124,
    prog:[[60,64,67],[57,60,64],[53,57,60],[55,59,62]], lead:"square", pattern:[0,1,2,1,0,2,1,2]},
-  {id:"chill", name:"Lo-fi Chill", desc:"ゆったり雑談向け", icon:"local_cafe", bpm:84,
+  {id:"chill", name:"Lo-fi Chill", desc:"ゆったり雑談向け",descEn:"Relaxed, good for chatting", icon:"local_cafe", bpm:84,
    prog:[[62,65,69,72],[67,71,74,77],[60,64,67,71],[57,60,64,67]], lead:"sine", pattern:[0,2,1,3,2,1,3,2]},
-  {id:"game", name:"Game Show", desc:"テンション高め", icon:"sports_esports", bpm:148,
+  {id:"game", name:"Game Show", desc:"テンション高め",descEn:"High energy", icon:"sports_esports", bpm:148,
    prog:[[57,60,64],[53,57,60],[60,64,67],[55,59,62]], lead:"sawtooth", pattern:[0,1,2,0,1,2,1,0]},
+  {id:"jazz", name:"Night Lounge", desc:"大人っぽいラウンジ", descEn:"Smooth evening lounge", icon:"nightlife", bpm:96,
+   prog:[[62,65,69,72],[55,59,65,69],[60,64,67,71],[57,61,64,67]], lead:"triangle", pattern:[0,2,3,1,2,3,1,2]},
+  {id:"snow", name:"Snow Bells", desc:"冬の集まりに", descEn:"For winter parties", icon:"ac_unit", bpm:112,
+   prog:[[65,69,72],[60,64,67],[62,65,69],[58,62,65]], lead:"sine", pattern:[2,1,0,1,2,2,1,2]},
+  {id:"final", name:"Final Round", desc:"終盤の追い込み", descEn:"For the last few numbers", icon:"local_fire_department", bpm:160,
+   prog:[[52,55,59],[48,52,55],[50,54,57],[47,51,54]], lead:"square", pattern:[0,0,2,1,0,0,1,2]},
 ];
 const bgm={ tracks:[...BUILTIN], sel:"pop", playing:false, timer:null, step:0, nextT:0, el:null, urls:[] };
 
@@ -999,16 +1187,16 @@ function duck(on){
   if(bgm.el){ const el=bgm.el, from=el.volume, t0=performance.now(); const f=()=>{const k=Math.min(1,(performance.now()-t0)/300); el.volume=from+(target-from)*k; if(k<1) requestAnimationFrame(f);}; f(); }
 }
 function synthTick(){
-  const tr=bgm.tracks.find(t=>t.id===bgm.sel); if(!tr||!tr.builtin&&!tr.prog) return;
-  const spb=60/tr.bpm/2; // 8th notes
+  const trk=bgm.tracks.find(t=>t.id===bgm.sel); if(!trk||!trk.builtin&&!trk.prog) return;
+  const spb=60/trk.bpm/2; // 8th notes
   while(bgm.nextT < actx.currentTime+.2){
-    const s=bgm.step, bar=Math.floor(s/8)%tr.prog.length, chord=tr.prog[bar], idx=s%8, t=bgm.nextT;
+    const s=bgm.step, bar=Math.floor(s/8)%trk.prog.length, chord=trk.prog[bar], idx=s%8, t=bgm.nextT;
     // bass
     if(idx%4===0) tone(N(chord[0]-24),t,spb*3.5,"triangle",.32,bgmGain);
-    if(idx%4===2 && tr.bpm>100) tone(N(chord[0]-12),t,spb*1.5,"triangle",.18,bgmGain);
+    if(idx%4===2 && trk.bpm>100) tone(N(chord[0]-12),t,spb*1.5,"triangle",.18,bgmGain);
     // arp
-    const note=chord[tr.pattern[idx]%chord.length]+12;
-    tone(N(note),t,spb*1.6,tr.lead,tr.lead==="sine"?.14:.05,bgmGain);
+    const note=chord[trk.pattern[idx]%chord.length]+12;
+    tone(N(note),t,spb*1.6,trk.lead,trk.lead==="sine"?.14:.05,bgmGain);
     // pad on bar start
     if(idx===0) chord.forEach(m=>tone(N(m),t,spb*8,"sine",.045,bgmGain));
     // hats / kick
@@ -1028,12 +1216,12 @@ function bgmStop(){
 }
 function bgmPlay(){
   audio(); bgmStop(); bgm.playing=true;
-  const tr=bgm.tracks.find(t=>t.id===bgm.sel);
-  if(tr.url){
+  const trk=bgm.tracks.find(t=>t.id===bgm.sel);
+  if(trk.url){
     if(!bgm.el){ bgm.el=new Audio(); bgm.el.addEventListener("ended",()=>{ if(!$("#bgmLoop").checked){ nextUserTrack(); } }); }
-    if(bgm.el.src!==tr.url) bgm.el.src=tr.url;
+    if(bgm.el.src!==trk.url) bgm.el.src=trk.url;
     bgm.el.loop=$("#bgmLoop").checked; bgm.el.volume=$("#bgmVol").value/100;
-    bgm.el.play().catch(()=>{ snack("再生できませんでした"); bgm.playing=false; updateBgmUI(); });
+    bgm.el.play().catch(()=>{ snack(tr("再生できませんでした","Could not play this file")); bgm.playing=false; updateBgmUI(); });
   } else {
     bgm.step=0; bgm.nextT=actx.currentTime+.08; synthTick(); bgm.timer=setInterval(synthTick,50);
   }
@@ -1044,16 +1232,16 @@ function nextUserTrack(){
   if(users.length){ bgm.sel=users[(i+1)%users.length].id; bgmPlay(); } else bgmStop();
 }
 function updateBgmUI(){
-  const tr=bgm.tracks.find(t=>t.id===bgm.sel);
+  const cur=bgm.tracks.find(t=>t.id===bgm.sel);
   $("#bgmPlay .msr").textContent = bgm.playing?"pause":"play_arrow";
-  $("#bgmNow").textContent = bgm.playing? `再生中:${tr.name}` : "停止中";
+  $("#bgmNow").textContent = bgm.playing? tr("再生中:","Playing: ")+cur.name : tr("停止中","Stopped");
   $$('[data-act="bgm"] .msr').forEach(i=>i.textContent = bgm.playing? "music_note":"music_off");
   $$('.topbar [data-act="bgm"]').forEach(b=>b.classList.toggle("on",bgm.playing));
   $("#bgmFab").classList.toggle("playing",bgm.playing);
   $("#tracks").innerHTML = bgm.tracks.map(t=>`
     <button class="track ripple ${t.id===bgm.sel?"sel":""}" data-id="${t.id}">
       <span class="ti"><span class="msr">${t.icon}</span></span>
-      <span style="flex:1;min-width:0"><span class="body-large" style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${escapeHtml(t.name)}</span><span class="body-medium muted">${escapeHtml(t.desc)}</span></span>
+      <span style="flex:1;min-width:0"><span class="body-large" style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${escapeHtml(t.name)}</span><span class="body-medium muted">${escapeHtml(isEn()&&t.descEn||t.desc)}</span></span>
       ${t.id===bgm.sel&&bgm.playing?'<span class="eq"><i></i><i></i><i></i></span>':""}
       ${t.url?`<span class="icon-btn" data-del="${t.id}" title="削除"><span class="msr">delete</span></span>`:""}
     </button>`).join("");
@@ -1072,8 +1260,8 @@ $("#bgmFileBtn").onclick=()=>$("#bgmFile").click();
 $("#bgmFile").onchange=e=>{
   let last;
   [...e.target.files].forEach(f=>{ const id="u"+Math.random().toString(36).slice(2,8);
-    bgm.tracks.push({id,name:f.name.replace(/\.[^.]+$/,""),desc:"マイファイル",icon:"audio_file",url:URL.createObjectURL(f)}); last=id; });
-  e.target.value=""; if(last){ bgm.sel=last; bgmPlay(); snack("BGMを追加しました"); }
+    bgm.tracks.push({id,name:f.name.replace(/\.[^.]+$/,""),desc:"マイファイル",descEn:"My file",icon:"audio_file",url:URL.createObjectURL(f)}); last=id; });
+  e.target.value=""; if(last){ bgm.sel=last; bgmPlay(); snack(tr("BGMを追加しました","Music added")); }
 };
 setBgmVol(); updateBgmUI();
 
@@ -1093,7 +1281,7 @@ $("#segMode").onclick=e=>{ const b=e.target.closest("button"); if(b) setTheme("m
 renderThemeUI(); applyTheme();
 
 /* ---- Persist toggles / sliders ---- */
-["optAnim","optSfx","optVoice","bgmDuck","bgmLoop"].forEach(id=>{ const el=$("#"+id); el.checked=store.get(id,el.checked); el.addEventListener("change",()=>store.set(id,el.checked)); });
+["optAnim","optSfx","optVoice","bgmDuck","bgmLoop","optBig","optMarks"].forEach(id=>{ const el=$("#"+id); el.checked=store.get(id,el.checked); el.addEventListener("change",()=>store.set(id,el.checked)); });
 $("#bgmVol").value=store.get("bgmVol",50); setBgmVol(); $("#bgmVol").addEventListener("change",()=>store.set("bgmVol",+$("#bgmVol").value));
 document.addEventListener("keydown",e=>{ if(e.key==="Escape" && $("#scrim").classList.contains("open")){ e.stopImmediatePropagation(); $("#scrim").click(); } },true);
 
@@ -1103,169 +1291,331 @@ document.addEventListener("click",async e=>{
   if(go){ audio(); const m=go.dataset.go;
     if(m==="offline") startHost(false);
     else if(m==="online-host") startHost(true);
-    else { show("scr-join"); setTimeout(()=>$("#inCode").focus(),300); }
+    else openJoin(m==="online-display"?"display":"player");
   }
   if(act){ const a=act.dataset.act;
     if(a==="bgm") openOverlay("#bgmSheet");
     if(a==="theme") openOverlay("#themeSheet");
+    if(a==="history") openHistory();
     if(a==="home"){
-      if(host.drawn.length && !await confirmDlg("ホームに戻る?","抽選の記録はこの端末に保存されています。"+(host.online?"ルームは閉じられます。":""),"home","戻る")) return;
+      if($("#scr-join").classList.contains("active")){ joinFailed(); show("scr-home"); return; }
+      if(host.drawn.length && !await confirmDlg(tr("ホームに戻る?","Go back home?"),tr("抽選の記録はこの端末に保存されています。","The draw is saved on this device.")+(host.online?tr("ルームは閉じられます。"," The room will close."):""),"home",tr("戻る","Go back"))) return;
       stopHostNet(); show("scr-home");
     }
-    if(a==="leave"){ if(!await confirmDlg("ルームを退出?","カードはこの端末に保存され、同じコードで再参加できます。","logout","退出")) return; leaveRoom(); show("scr-home"); }
+    if(a==="leave"){ if(!await confirmDlg(tr("ルームを退出?","Leave the room?"),tr("同じコードでいつでも戻れます。","You can come back any time with the same code."),"logout",tr("退出","Leave"))) return; leaveRoom(); show("scr-home"); }
   }
 });
 
 /* ===================== HOST ===================== */
-const host={ online:false, drawn:[], pool:[], peer:null, conns:new Map(), code:"", rolling:false, winners:new Map() };
+const R = window.BingoRules;
+const REACTIONS = ["👏","🎉","😆","😭","🔥","🙏"];
+const host={ online:false, game:"", rules:R.normRules(), prizes:[], drawn:[], peer:null, conns:new Map(), players:new Map(), banned:new Set(), announced:{}, code:"", rolling:false, auto:false };
 const HKEY = online => online? "bingo.host.online" : "bingo.host.offline";
+const rid = () => Math.random().toString(36).slice(2,10);
+const patName = id => { const p=R.patternOf(id); return tr(p.ja,p.en); };
+const lt = (n,max) => R.letterOf(n,max);
+const readJSON = k => { try{ return JSON.parse(localStorage.getItem(k)||"null"); }catch{ return null; } };
+const writeJSON = (k,v) => { try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){ console.warn(e); } };
 
-function buildBoard(){
-  let h="";
-  for(let r=0;r<5;r++){ h+=`<div class="bl">${LET[r]}</div>`; for(let c=1;c<=15;c++){ const n=r*15+c; h+=`<div class="c" id="bc${n}">${n}</div>`; } }
-  $("#board").innerHTML=h;
+function boardHTML(max){
+  const w=max/5; let h="";
+  for(let r=0;r<5;r++){ h+=`<div class="bl">${LET[r]}</div>`; for(let c=1;c<=w;c++){ const n=r*w+c; h+=`<div class="c" data-n="${n}">${n}</div>`; } }
+  return h;
+}
+function paintBoard(el,max,drawn){
+  if(el.dataset.max!==String(max)){ el.innerHTML=boardHTML(max); el.dataset.max=max; el.style.gridTemplateColumns=`auto repeat(${max/5},1fr)`; }
+  const set=new Set(drawn), last=drawn.at(-1);
+  el.querySelectorAll(".c").forEach(c=>{ const n=+c.dataset.n; c.classList.toggle("on",set.has(n)); c.classList.toggle("latest",n===last); });
 }
 function startHost(online){
-  stopHostNet(); host.idRetry=0; host.online=online; buildBoard();
-  const saved=JSON.parse(localStorage.getItem(HKEY(online))||"null");
-  host.drawn = saved?.drawn||[]; host.code = saved?.code || genCode();
-  host.winners=new Map(saved?.winners||[]);
-  $("#hostTitle").textContent = online? "オンライン・ホスト" : "オフライン";
-  $("#roomCard").classList.toggle("hidden",!online);
-  $("#playersChip").classList.toggle("hidden",!online);
-  $("#winnersCard").classList.toggle("hidden",!online);
+  stopHostNet(); host.idRetry=0; host.online=online; host.auto=false;
+  const s=readJSON(HKEY(online))||{};
+  host.code=s.code||genCode(); host.game=s.game||rid(); host.rules=R.normRules(s.rules); host.prizes=s.prizes||[];
+  host.drawn=(s.drawn||[]).filter(n=>n>=1&&n<=host.rules.max); host.players=new Map(s.players||[]); host.announced=s.announced||{}; host.banned=new Set(s.banned||[]);
+  ["#roomCard","#playersChip","#rosterCard"].forEach(q=>$(q).classList.toggle("hidden",!online));
   $("#qrBox").classList.add("hidden");
-  renderHost(true); show("scr-host"); requestWake(); renderWavy(host.drawn.length/75);
+  renderHost(true); show("scr-host"); requestWake();
   if(online) startHostNet();
 }
-function genCode(){ const a="ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; let s=""; for(let i=0;i<6;i++) s+=a[Math.random()*a.length|0]; return s; }
-function saveHost(){ localStorage.setItem(HKEY(host.online), JSON.stringify({drawn:host.drawn, code:host.code, winners:[...host.winners]})); }
+function genCode(){ const a="ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; return [...crypto.getRandomValues(new Uint8Array(6))].map(b=>a[b%32]).join(""); }
+function saveHost(){ writeJSON(HKEY(host.online),{code:host.code,game:host.game,rules:host.rules,prizes:host.prizes,drawn:host.drawn,players:[...host.players],announced:host.announced,banned:[...host.banned]}); }
 function setBall(n,{pop=false}={}){
   const b=$("#ball"), num=$("#ballNum");
   if(n==null){ num.textContent="READY"; num.classList.add("idle"); $("#ballLetter").textContent=""; return; }
-  num.classList.remove("idle"); num.textContent=n; $("#ballLetter").textContent=letterOf(n);
-  if(pop){ b.classList.remove("pop"); void b.offsetWidth; b.classList.add("pop"); }
+  num.classList.remove("idle"); num.textContent=n; $("#ballLetter").textContent=lt(n,host.rules.max);
+  if(pop){ b.classList.remove("pop"); void b.offsetWidth; b.classList.add("pop"); $("#srLive").textContent=`${lt(n,host.rules.max)} ${n}`; }
 }
+function ranking(){ return R.standings([...host.players.values()].filter(p=>!p.gone),host.drawn,host.rules,host.prizes); }
 function renderHost(initial){
-  const d=host.drawn, last=d[d.length-1];
-  $("#countChip").textContent=`${d.length} / 75`;
-  $$("#board .c").forEach(c=>c.classList.remove("on","latest"));
-  d.forEach(n=>$("#bc"+n).classList.add("on")); if(last) $("#bc"+last).classList.add("latest");
+  const d=host.drawn, max=host.rules.max, last=d.at(-1);
+  $("#hostTitle").textContent = host.online? tr("オンライン・ホスト","Online host") : tr("オフライン","Offline");
+  $("#countChip").textContent=`${d.length} / ${max}`;
+  $("#ruleChip").textContent = patName(host.rules.pattern)+(host.rules.cards>1?` ×${host.rules.cards}`:"");
+  paintBoard($("#board"),max,d);
   if(initial) setBall(last??null);
   $("#lastRow").innerHTML = d.slice(-8).reverse().map(n=>`<div class="mini">${n}</div>`).join("");
-  $("#btnDraw").disabled = d.length>=75;
-  $("#btnUndo").disabled = !d.length;
-  $("#btnReset").disabled = !d.length;
-  $("#remainTxt").textContent = `残り ${75-d.length}`;
+  $("#btnDraw").disabled = host.rolling || d.length>=max;
+  $("#btnUndo").disabled = $("#btnReset").disabled = !d.length || host.rolling;
+  $("#remainTxt").textContent = tr("残り ","Left: ")+(max-d.length);
   $("#ballBg").style.setProperty("--bgshape", `var(--shape-${BG_SEQ[d.length%BG_SEQ.length]})`);
   $("#ball").style.setProperty("--ballshape", d.length?`var(--shape-${BALL_SEQ[d.length%BALL_SEQ.length]})`:"var(--shape-circle)");
-  renderWavy(d.length/75);
-  renderWinners();
+  $("#btnAuto .msr").textContent = host.auto?"pause":"play_arrow"; $("#btnAuto").classList.toggle("on",host.auto);
+  renderWavy(d.length/max); renderRoster(); renderPrizes();
 }
+function renderPrizes(){
+  const rows=ranking(); $("#prizeCard").classList.toggle("hidden",!host.prizes.length);
+  $("#prizeList").innerHTML=host.prizes.map((p,i)=>{ const w=rows.find(r=>r.rank===i+1);
+    return `<div class="item"><div class="lead ${w?"t2":""}"><b>${i+1}</b></div><div class="txt"><div class="t">${escapeHtml(p)}</div><div class="st">${w?escapeHtml(w.name)+tr(" さん",""):tr("まだ決まっていません","Not won yet")}</div></div></div>`; }).join("");
+}
+function rowText(w){
+  return [w.at!=null?tr(`ビンゴ(${w.at}個目)`,`Bingo at #${w.at}`)+(w.bingo>1?` ×${w.bingo}`:""):"", w.reach?tr(`リーチ ${w.reach}`,`Reach ${w.reach}`):"", w.prize?"🎁 "+w.prize:""].filter(Boolean).join(" ・ ");
+}
+function rosterHTML(rows,menu){
+  return rows.length? rows.map(w=>`<div class="item"><div class="lead ${w.at!=null?"t2":""}">${w.at!=null?`<b>${w.rank}</b>`:`<span class="msr">${w.reach?"bolt":"person"}</span>`}</div>
+     <div class="txt"><div class="t">${escapeHtml(w.name)}${w.off?` <span class="muted body-medium">${tr("(切断中)","(offline)")}</span>`:""}</div><div class="st">${escapeHtml(rowText(w))||tr("参加中","Playing")}</div></div>
+     ${menu?`<button class="icon-btn ripple" data-ren="${escapeHtml(w.pid)}" title="${tr("名前を変更","Rename")}"><span class="msr">edit</span></button><button class="icon-btn ripple" data-kick="${escapeHtml(w.pid)}" title="${tr("退出させる","Remove")}"><span class="msr">person_remove</span></button>`:""}</div>`).join("")
+   : `<div class="item"><div class="txt st">${tr("まだいません","Nobody yet")}</div></div>`;
+}
+function onlinePids(){ return new Set([...host.conns.values()].map(c=>c.pid).filter(Boolean)); }
+function renderRoster(){
+  if(!host.online) return;
+  const on=onlinePids(), rows=ranking().map(r=>({...r,off:!on.has(r.pid)}));
+  $("#roster").innerHTML=rosterHTML(rows,true);
+  $("#playersCount").textContent=[...host.conns.values()].filter(c=>c.role==="player").length;
+}
+$("#roster").addEventListener("click",async e=>{
+  const ren=e.target.closest("[data-ren]"), kick=e.target.closest("[data-kick]");
+  if(ren){ const p=host.players.get(ren.dataset.ren); if(!p) return;
+    const v=await promptDlg(tr("名前を変更","Rename"),p.name); if(v==null||!v.trim()) return;
+    p.name=v.trim().slice(0,20); p.renamed=true; saveHost(); renderHost(); sendTo(p.pid,{t:"name",name:p.name}); pushRoster(); }
+  if(kick){ const p=host.players.get(kick.dataset.kick); if(!p) return;
+    if(!await confirmDlg(tr("退出させますか?","Remove player?"),tr(`${p.name} さんは、このルームに再参加できなくなります。`,`${p.name} will not be able to rejoin this room.`),"person_remove",tr("退出させる","Remove"))) return;
+    host.banned.add(p.pid); host.players.delete(p.pid); delete host.announced[p.pid];
+    host.conns.forEach((c,k)=>{ if(c.pid===p.pid){ try{ c.conn.send(msgOut({t:"kick"})); }catch{} setTimeout(()=>c.conn.close(),300); host.conns.delete(k); } });
+    saveHost(); renderHost(); pushRoster(); }
+});
+
 async function draw(){
-  if(host.rolling || host.drawn.length>=75) return;
-  const remain=[]; for(let i=1;i<=75;i++) if(!host.drawn.includes(i)) remain.push(i);
-  const n = remain[crypto.getRandomValues(new Uint32Array(1))[0]%remain.length];
-  host.rolling=true; $("#btnDraw").disabled=true; document.activeElement?.blur?.();
+  const max=host.rules.max;
+  if(host.rolling || host.drawn.length>=max) return;
+  const remain=[]; for(let i=1;i<=max;i++) if(!host.drawn.includes(i)) remain.push(i);
+  const n = remain[crypto.getRandomValues(new Uint32Array(1))[0]%remain.length], game=host.game;
+  host.rolling=true; clearTimeout(autoT); $("#btnDraw").disabled=$("#btnUndo").disabled=$("#btnReset").disabled=true; document.activeElement?.blur?.();
   broadcast({t:"rolling"});
   if($("#optAnim").checked){
     duck(true);
-    const dur=1800; sfx.roll(dur/1000);
+    // Longer build-up while somebody is one number away. It never depends on the number itself.
+    const dur=ranking().some(r=>r.reach&&r.at==null)?2600:1800; sfx.roll(dur/1000);
     const b=$("#ball"); b.classList.add("rolling"); $("#ballNum").classList.remove("idle");
     const t0=performance.now();
     await new Promise(res=>{ const tick=()=>{ const k=(performance.now()-t0)/dur; if(k>=1) return res();
-        const r=remain[Math.random()*remain.length|0]; $("#ballNum").textContent=r; $("#ballLetter").textContent=letterOf(r);
+        const r=remain[Math.random()*remain.length|0]; $("#ballNum").textContent=r; $("#ballLetter").textContent=lt(r,max);
         setTimeout(tick, 40+k*k*160); }; tick(); });
     b.classList.remove("rolling");
     setTimeout(()=>duck(false),900);
   }
-  host.drawn.push(n); saveHost();
-  setBall(n,{pop:true}); sfx.hit(); speak(n);
-  renderHost(); host.rolling=false;
+  host.rolling=false; if(host.game!==game) return;
+  host.drawn.push(n); setBall(n,{pop:true}); sfx.hit(); speak(n,max);
   broadcast({t:"draw", n, drawn:host.drawn});
+  afterChange(); scheduleAuto();
 }
-function speak(n){
+/** Recomputes the ranking, announces new winners, saves, renders, and updates displays. */
+function afterChange(){
+  const rows=ranking(), won={}, fresh=[];
+  rows.forEach(r=>{ if(r.at!=null){ won[r.pid]=1; if(!host.announced[r.pid]) fresh.push(r); } });
+  host.announced=won; saveHost(); renderHost();
+  if(fresh.length){
+    setAuto(false);
+    celebrate("BINGO!", fresh.map(r=>r.name+tr(" さん","")+(r.prize?` 🎁 ${r.prize}`:"")).join(" / ")); sfx.bingo();
+    fresh.forEach(r=>sendTo(r.pid,{t:"prize",rank:r.rank,prize:r.prize||""}));
+  }
+  pushRoster();
+}
+let autoT=null;
+const autoSec=()=>store.get("autoSec",10);
+function setAuto(on){ host.auto=on; clearTimeout(autoT); const b=$("#btnAuto"); b.classList.toggle("on",on); b.querySelector(".msr").textContent=on?"pause":"play_arrow"; $("#autoBar").classList.remove("run"); }
+function scheduleAuto(){
+  clearTimeout(autoT); const bar=$("#autoBar"); bar.classList.remove("run");
+  if(!host.auto) return; if(host.drawn.length>=host.rules.max) return setAuto(false);
+  bar.style.setProperty("--sec",autoSec()+"s"); void bar.offsetWidth; bar.classList.add("run");
+  autoT=setTimeout(draw,autoSec()*1000);
+}
+$("#btnAuto").onclick=()=>{ const on=!host.auto; setAuto(on); if(on){ snack(tr(`${autoSec()}秒ごとに自動で抽選します`,`Drawing every ${autoSec()} s`)); draw(); } };
+$("#segAuto").onclick=e=>{ const b=e.target.closest("button"); if(!b) return; store.set("autoSec",+b.dataset.s); renderSegs(); if(host.auto&&!host.rolling) scheduleAuto(); };
+
+function speak(n,max){
   if(!$("#optVoice").checked || !("speechSynthesis" in window)) return;
-  const u=new SpeechSynthesisUtterance(`${letterOf(n)}の、${n}`); u.lang="ja-JP"; u.rate=1; speechSynthesis.cancel(); speechSynthesis.speak(u);
+  const u=new SpeechSynthesisUtterance(isEn()?`${lt(n,max)}, ${n}`:`${lt(n,max)}の、${n}`); u.lang=isEn()?"en-US":"ja-JP";
+  const v=VOICES[store.get("voiceStyle","normal")]||VOICES.normal; u.rate=v[0]; u.pitch=v[1]; speechSynthesis.cancel(); speechSynthesis.speak(u);
 }
+const VOICES={normal:[1,1],slow:[.7,1],high:[1.05,1.6],low:[.95,.6]};
+$("#segVoice").onclick=e=>{ const b=e.target.closest("button"); if(!b) return; store.set("voiceStyle",b.dataset.s); renderSegs(); if($("#optVoice").checked) speak(7,75); };
+function renderSegs(){
+  $$("#segAuto button").forEach(b=>b.classList.toggle("sel",+b.dataset.s===autoSec()));
+  $$("#segVoice button").forEach(b=>b.classList.toggle("sel",b.dataset.s===store.get("voiceStyle","normal")));
+}
+renderSegs();
 $("#btnDraw").onclick=draw;
 document.addEventListener("keydown",e=>{
   if(!$("#scr-host").classList.contains("active")) return;
   if(e.target.matches("input,textarea") || $("#scrim").classList.contains("open") || e.repeat) return;
-  if(e.code==="Space"||e.code==="Enter"){ e.preventDefault(); draw(); }
+  if((e.code==="Space"||e.code==="Enter") && !(e.target.closest("button,a")&&e.code==="Enter")){ e.preventDefault(); draw(); }
   if(e.key==="f") toggleFs();
   if(e.key==="Escape" && $("#stage").classList.contains("fs")) toggleFs(false);
 });
 $("#btnUndo").onclick=async()=>{
   if(!host.drawn.length||host.rolling) return;
-  const n=host.drawn[host.drawn.length-1];
-  if(!await confirmDlg("取り消す?",`最後に抽選した「${letterOf(n)}-${n}」を取り消します。`,"undo","取り消す")) return;
-  host.drawn.pop(); saveHost(); setBall(host.drawn.at(-1)??null); renderHost(); broadcast({t:"sync",drawn:host.drawn});
+  setAuto(false);
+  const n=host.drawn.at(-1), l=lt(n,host.rules.max);
+  if(!await confirmDlg(tr("取り消す?","Undo?"),tr(`最後に抽選した「${l}-${n}」を取り消します。`,`This removes the last number, ${l}-${n}.`),"undo",tr("取り消す","Undo"))) return;
+  if(host.rolling||host.drawn.at(-1)!==n) return;
+  host.drawn.pop(); setBall(host.drawn.at(-1)??null); broadcast({t:"sync",drawn:host.drawn}); afterChange();
 };
 $("#btnReset").onclick=async()=>{
-  if(host.rolling) return;
-  if(!await confirmDlg("リセットしますか?","抽選履歴をすべて消して最初からやり直します。"+(host.online?"参加者には新しいカードが配られます。":""),"restart_alt","リセット")) return;
-  host.drawn=[]; host.winners.clear(); saveHost(); setBall(null); renderHost(); broadcast({t:"reset"});
+  if(host.rolling) return; setAuto(false);
+  if(!await confirmDlg(tr("リセットしますか?","Start over?"),tr("今のゲームを記録に残して、最初からやり直します。","The current game is saved to history and a new one starts.")+(host.online?tr("参加者には新しいカードが配られます。"," Players get new cards."):""),"restart_alt",tr("リセット","Start over"))) return;
+  newGame(host.rules,host.prizes);
 };
+function newGame(rules,prizes){
+  archiveGame(); setAuto(false);
+  host.rules=R.normRules(rules); host.prizes=prizes; host.game=rid(); host.drawn=[]; host.announced={};
+  const on=onlinePids(); host.players.forEach((p,k)=>{ if(on.has(k)){ delete p.cards; delete p.legacy; p.regAt=0; } else host.players.delete(k); });
+  setBall(null); broadcast(rulesMsg()); broadcast({t:"reset"}); afterChange();
+}
+const rulesMsg=()=>({t:"rules",game:host.game,...host.rules,prizes:host.prizes.length});
+
+/* ---- Rules sheet ---- */
+let draft=null;
+const maskOf=p=>new Set(p.mask|| (p.lines===1?[10,11,12,13,14]:p.lines===2?[10,11,12,13,14,2,7,17,22]:[10,11,12,13,14,2,7,17,22,0,6,18,24]));
+function openRules(){ draft={...host.rules}; $("#prizeText").value=host.prizes.join("\n"); renderRules(); openOverlay("#rulesSheet"); }
+function renderRules(){
+  $("#patGrid").innerHTML=R.PATTERNS.map(p=>{ const m=maskOf(p); return `<button class="pat ripple ${p.id===draft.pattern?"sel":""}" data-p="${p.id}" aria-pressed="${p.id===draft.pattern}"><span class="pg">${Array.from({length:25},(_,i)=>`<i class="${m.has(i)?"on":""}"></i>`).join("")}</span>${tr(p.ja,p.en)}</button>`; }).join("");
+  $$("#segCards button").forEach(b=>b.classList.toggle("sel",+b.dataset.s===draft.cards));
+  $$("#segMax button").forEach(b=>b.classList.toggle("sel",+b.dataset.s===draft.max));
+}
+$("#btnRules").onclick=openRules; $("#ruleChipBtn").onclick=openRules;
+$("#patGrid").onclick=e=>{ const b=e.target.closest("[data-p]"); if(b){ draft.pattern=b.dataset.p; renderRules(); } };
+$("#segCards").onclick=e=>{ const b=e.target.closest("button"); if(b){ draft.cards=+b.dataset.s; renderRules(); } };
+$("#segMax").onclick=e=>{ const b=e.target.closest("button"); if(b){ draft.max=+b.dataset.s; renderRules(); } };
+const readPrizes=()=>$("#prizeText").value.split("\n").map(s=>s.trim().slice(0,40)).filter(Boolean).slice(0,30);
+$("#rulesApply").onclick=async()=>{
+  if(host.rolling) return snack(tr("抽選中です","Wait for the draw to finish"));
+  const rules=R.normRules(draft), prizes=readPrizes(); closeOverlays();
+  if(["pattern","cards","max"].every(k=>rules[k]===host.rules[k])){ host.prizes=prizes; afterChange(); snack(tr("保存しました","Saved")); return; }
+  if(host.drawn.length && !await confirmDlg(tr("新しいゲームを始めますか?","Start a new game?"),tr("ルールを変えると、今の抽選は終了して新しいゲームになります。","Changing the rules ends the current game and starts a new one."),"casino",tr("始める","Start"))) return;
+  if(host.rolling) return; newGame(rules,prizes); snack(tr("新しいルールで始めました","New rules applied"));
+};
+
 function toggleFs(force){
   const st=$("#stage"), on = force ?? !st.classList.contains("fs");
   st.classList.toggle("fs",on); $("#btnFsExit").classList.toggle("hidden",!on);
   if(on && document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(()=>{});
   if(!on && document.fullscreenElement) document.exitFullscreen().catch(()=>{});
-  setTimeout(()=>renderWavy(host.drawn.length/75),50);
+  setTimeout(()=>renderWavy(host.drawn.length/host.rules.max),50);
 }
 $("#btnFs").onclick=()=>toggleFs(true);
 $("#btnFs2").onclick=()=>toggleFs();
 $("#btnFsExit").onclick=()=>toggleFs(false);
 document.addEventListener("fullscreenchange",()=>{ if(!document.fullscreenElement) toggleFs(false); });
-addEventListener("resize",()=>{ if($("#scr-host").classList.contains("active")) renderWavy(host.drawn.length/75); });
+addEventListener("resize",()=>{ if($("#scr-host").classList.contains("active")) renderWavy(host.drawn.length/host.rules.max); });
 
-/* ---- Host networking (PeerJS / WebRTC) ---- */
+/* ---- Game history ---- */
+const HIST="bingo.history";
+function archiveGame(){
+  if(!host.drawn.length) return;
+  const list=readJSON(HIST)||[];
+  list.unshift({at:Date.now(),online:host.online,rules:host.rules,drawn:host.drawn,players:host.players.size,winners:ranking().filter(r=>r.at!=null).map(({name,at,prize})=>({name,at,prize}))});
+  writeJSON(HIST,list.slice(0,100));
+}
+function resultText(){
+  const rows=ranking().filter(r=>r.at!=null);
+  return [`BINGO ${patName(host.rules.pattern)} — ${host.drawn.length}/${host.rules.max}`, ...rows.map(r=>`${r.rank}. ${r.name} (${r.at})${r.prize?" 🎁 "+r.prize:""}`), tr("数字: ","Numbers: ")+host.drawn.join(", ")].join("\n");
+}
+$("#btnShare").onclick=async()=>{
+  const text=resultText();
+  if(navigator.share){ try{ await navigator.share({text}); return; }catch(e){ if(e.name==="AbortError") return; } }
+  (navigator.clipboard?.writeText(text)||Promise.reject()).then(()=>snack(tr("結果をコピーしました","Results copied")),()=>snack(tr("コピーできませんでした","Could not copy")));
+};
+function openHistory(){
+  const list=readJSON(HIST)||[], freq=new Map(); let firsts=[];
+  list.forEach(g=>{ g.drawn.forEach(n=>freq.set(n,(freq.get(n)||0)+1)); const w=g.winners.map(x=>x.at); if(w.length) firsts.push(Math.min(...w)); });
+  const top=[...freq].sort((a,b)=>b[1]-a[1]||a[0]-b[0]).slice(0,5), avg=firsts.length?(firsts.reduce((a,b)=>a+b,0)/firsts.length).toFixed(1):"–";
+  $("#histStats").innerHTML=[[list.length,tr("ゲーム","games")],[avg,tr("最初のビンゴ(平均)","avg. first bingo")],[top.map(x=>x[0]).join(" ")||"–",tr("よく出る数字","most drawn")]].map(([a,b])=>`<div class="stat"><b>${a}</b><span>${b}</span></div>`).join("");
+  $("#histList").innerHTML=list.length?list.slice(0,50).map(g=>`<div class="item"><div class="lead"><span class="msr">${g.online?"cast":"casino"}</span></div><div class="txt"><div class="t">${new Date(g.at).toLocaleString(isEn()?"en":"ja",{dateStyle:"medium",timeStyle:"short"})} ・ ${patName(g.rules.pattern)}</div><div class="st">${tr(`${g.drawn.length}個抽選`,`${g.drawn.length} drawn`)}${g.winners.length?" ・ "+g.winners.slice(0,3).map(w=>escapeHtml(w.name)+(w.prize?` 🎁${escapeHtml(w.prize)}`:"")).join(", "):""}</div></div></div>`).join("")
+    :`<div class="item"><div class="txt st">${tr("リセットしたゲームがここに残ります","Finished games appear here")}</div></div>`;
+  $("#histClear").disabled=!list.length; openOverlay("#histSheet");
+}
+$("#histClear").onclick=async()=>{ closeOverlays(); if(await confirmDlg(tr("記録を消しますか?","Clear history?"),tr("過去のゲームの記録をすべて消します。元に戻せません。","This removes every saved game and cannot be undone."),"delete",tr("消す","Clear"))) localStorage.removeItem(HIST); };
+
+/* ---- Networking shared by host, player and display ---- */
+const ICE={ iceServers:[ {urls:"stun:stun.l.google.com:19302"},
+  {urls:["turn:eu-0.turn.peerjs.com:3478","turn:us-0.turn.peerjs.com:3478","turn:eu-0.turn.peerjs.com:3478?transport=tcp","turn:us-0.turn.peerjs.com:3478?transport=tcp"],username:"peerjs",credential:"peerjsp"} ], sdpSemantics:"unified-plan" };
+function peerOpts(){
+  const o={config:{...ICE}}, p=new URLSearchParams(location.search).get("peerPort");
+  if(p && ["localhost","127.0.0.1"].includes(location.hostname)) Object.assign(o,{host:location.hostname,port:+p,path:"/",secure:false}); // local tests only
+  return o;
+}
+
 function setHostStatus(state,text){ $("#hostDot").className="status-dot "+state; $("#hostStatus").textContent=text; }
 function startHostNet(){
   $("#roomCode").textContent=host.code;
-  if(typeof Peer==="undefined"){ setHostStatus("","通信ライブラリを読み込めませんでした"); return; }
-  setHostStatus("wait","ルーム作成中…");
-  const p=new Peer(PEER_PREFIX+host.code); host.peer=p;
-  p.on("open",()=>{ host.idRetry=0; setHostStatus("ok","ルーム公開中"); });
+  if(typeof Peer==="undefined"){ setHostStatus("",tr("通信ライブラリを読み込めませんでした","Could not load the connection library")); return; }
+  setHostStatus("wait",tr("ルーム作成中…","Creating room…"));
+  const p=new Peer(PEER_PREFIX+host.code,peerOpts()); host.peer=p;
+  p.on("open",()=>{ host.idRetry=0; setHostStatus("ok",tr("ルーム公開中","Room is open")); });
   makeQR();
   p.on("connection",conn=>{
-    conn.on("open",()=>{ host.conns.set(conn.peer,{conn,name:"?"}); conn.send(msgOut({t:"sync",drawn:host.drawn})); updatePlayers(); });
+    const gone=()=>{ if(host.conns.get(conn.connectionId)?.conn===conn){ host.conns.delete(conn.connectionId); renderRoster(); } };
+    conn.on("open",()=>{ host.conns.set(conn.connectionId,{conn,name:"?",role:"new"}); conn.send(msgOut(rulesMsg())); conn.send(msgOut({t:"sync",drawn:host.drawn})); });
     conn.on("data",d=>onHostMsg(conn,msgIn(d)));
-    conn.on("close",()=>{ host.conns.delete(conn.peer); updatePlayers(); });
-    conn.on("error",()=>{ host.conns.delete(conn.peer); updatePlayers(); });
+    conn.on("close",gone); conn.on("error",gone);
+    conn.on("iceStateChanged",s=>{ if(s==="failed"||s==="closed") gone(); });
   });
-  p.on("disconnected",()=>{ setHostStatus("wait","再接続中…"); try{p.reconnect();}catch{} });
+  p.on("disconnected",()=>{ if(host.peer!==p) return; setHostStatus("wait",tr("再接続中…","Reconnecting…")); setTimeout(()=>{ if(host.peer===p&&p.disconnected&&!p.destroyed) try{p.reconnect();}catch{} },1000); });
   p.on("error",err=>{
+    if(host.peer!==p) return;
     if(err.type==="unavailable-id"){
       p.destroy(); host.idRetry=(host.idRetry|0)+1;
-      if(host.idRetry<=6){ setHostStatus("wait",`ルームを復元中…(${host.idRetry})`); setTimeout(()=>{ if(host.peer===p) startHostNet(); },3000); return; }
-      host.idRetry=0; host.code=genCode(); saveHost(); snack("コードが使用中のため新しいコードを発行しました"); startHostNet(); return; }
-    if(err.type==="network"||err.type==="server-error"||err.type==="socket-error"){ setHostStatus("wait","サーバー接続待ち…"); setTimeout(()=>{ if(host.peer===p&&p.disconnected&&!p.destroyed) try{p.reconnect();}catch{} },3000); return; }
+      if(host.idRetry<=6){ setHostStatus("wait",tr("ルームを復元中…","Restoring room…")+`(${host.idRetry})`); setTimeout(()=>{ if(host.peer===p) startHostNet(); },3000); return; }
+      host.idRetry=0; host.code=genCode(); saveHost(); snack(tr("コードが使用中のため新しいコードを発行しました","That code was in use, so a new one was created")); startHostNet(); return; }
+    if(["network","server-error","socket-error","socket-closed"].includes(err.type)){ setHostStatus("wait",tr("サーバー接続待ち…","Waiting for the server…")); setTimeout(()=>{ if(host.peer===p&&p.disconnected&&!p.destroyed) try{p.reconnect();}catch{} },3000); return; }
     console.warn(err);
   });
 }
 function onHostMsg(conn,msg){
-  const c=host.conns.get(conn.peer); if(!c||!msg) return;
-  if(msg.t==="hello"){ c.name=String(msg.name||"ゲスト").slice(0,20); c.pid=msg.pid; updatePlayers(); snack(`${c.name} さんが参加しました`); }
-  if(msg.t==="status"){
-    const key=msg.pid||conn.peer, prev=host.winners.get(key)||{};
-    const w={name:c.name, reach:msg.reach|0, bingo:msg.bingo|0, at:prev.at};
-    if(w.bingo>(prev.bingo|0)){ w.at=host.drawn.length; celebrate("BINGO!",`${c.name} さん`); sfx.bingo(); }
-    if(w.reach||w.bingo) host.winners.set(key,w); else host.winners.delete(key);
-    saveHost(); renderWinners();
+  const c=host.conns.get(conn.connectionId); if(!c||!msg||typeof msg!=="object") return;
+  if(msg.t==="hello"){
+    const pid=String(msg.pid||"").slice(0,40);
+    if(msg.role==="display"){ c.role="display"; pushRoster(); snack(tr("画面が接続されました","A display connected")); return; }
+    if(!pid) return;
+    if(host.banned.has(pid)){ conn.send(msgOut({t:"kick"})); setTimeout(()=>conn.close(),300); host.conns.delete(conn.connectionId); return; }
+    c.role="player"; c.pid=pid;
+    const old=host.players.get(pid), name=String(msg.name||"").trim().slice(0,20)||tr("ゲスト","Guest");
+    const p=old||{pid,seq:1+Math.max(0,...[...host.players.values()].map(x=>x.seq)),regAt:0}; if(!p.renamed) p.name=name; host.players.set(pid,p);
+    if(p.renamed) conn.send(msgOut({t:"name",name:p.name}));
+    if(!old) snack(tr(`${p.name} さんが参加しました`,`${p.name} joined`));
+    afterChange();
+  }
+  const p=c.pid&&host.players.get(c.pid); if(!p) return;
+  if(msg.t==="cards" && msg.game===host.game){
+    // Cards are locked for the whole game: the first set wins, and a player who lost theirs gets it back.
+    if(p.cards){ conn.send(msgOut({t:"cards",game:host.game,cards:p.cards})); return; }
+    const cs=msg.cards; if(!Array.isArray(cs)||cs.length!==host.rules.cards||!cs.every(x=>R.isValidCard(x,host.rules.max))) return;
+    p.cards=cs; p.regAt=host.drawn.length; delete p.legacy; afterChange();
+  }
+  if(msg.t==="status" && !p.cards){
+    const b=msg.bingo|0, prev=p.legacy; p.legacy={bingo:b,reach:msg.reach|0,at:b?(prev?.bingo?prev.at:host.drawn.length):null}; afterChange();
+  }
+  if(msg.t==="react" && REACTIONS.includes(msg.e)){
+    const now=Date.now(); if(now-(c.reactAt||0)<400) return; c.reactAt=now; floatEmoji(msg.e,p.name); toDisplays({t:"react",e:msg.e,name:p.name});
   }
 }
-function updatePlayers(){ $("#playersCount").textContent=host.conns.size; }
-function renderWinners(){
-  const arr=[...host.winners.values()].sort((a,b)=>(b.bingo-a.bingo)||((a.at??999)-(b.at??999))||(b.reach-a.reach));
-  $("#winners").innerHTML = arr.length? arr.map(w=>`<div class="item"><div class="lead ${w.bingo?"t2":""}"><span class="msr">${w.bingo?"emoji_events":"bolt"}</span></div>
-     <div class="txt"><div class="t">${escapeHtml(w.name)}</div><div class="st">${w.bingo?`ビンゴ ${w.bingo} 列${w.at?`(${w.at}個目)`:""}`:""} ${w.reach?`リーチ ${w.reach}`:""}</div></div></div>`).join("")
-     : `<div class="item"><div class="txt st">まだいません</div></div>`;
-}
+function sendTo(pid,msg){ host.conns.forEach(c=>{ if(c.pid===pid&&c.conn.open) try{ c.conn.send(msgOut(msg)); }catch{} }); }
+function toDisplays(msg){ host.conns.forEach(c=>{ if(c.role==="display"&&c.conn.open) try{ c.conn.send(msgOut(msg)); }catch{} }); }
+function pushRoster(){ if(host.online) toDisplays({t:"roster",prizes:host.prizes,list:ranking().slice(0,50).map(({name,bingo,reach,at,rank,prize})=>({name,bingo,reach,at,rank,prize}))}); }
 function broadcast(msg){ if(!host.online) return; host.conns.forEach(({conn})=>{ try{ if(conn.open) conn.send(msgOut(msg)); }catch{} }); }
-function stopHostNet(){ const p=host.peer; host.peer=null; if(p) p.destroy(); host.conns.clear(); toggleFs(false); releaseWake(); }
-function joinUrl(){ return location.href.split("#")[0].split("?")[0]+"?room="+host.code; }
+function stopHostNet(){ const p=host.peer; host.peer=null; if(p) p.destroy(); host.conns.clear(); setAuto(false); toggleFs(false); releaseWake(); }
+function joinUrl(code=host.code){ return location.href.split("#")[0].split("?")[0]+"?room="+code; }
 async function makeQR(){
   if(!window.__qr){ addEventListener("qr-ready",makeQR,{once:true}); return; }
   try{ $("#qrImg").src=await window.__qr(joinUrl()); $("#qrBox").classList.remove("hidden"); }catch{}
@@ -1273,126 +1623,182 @@ async function makeQR(){
 let wakeLock=null;
 async function requestWake(){ try{ if("wakeLock" in navigator && !wakeLock){ wakeLock=await navigator.wakeLock.request("screen"); wakeLock.addEventListener("release",()=>wakeLock=null); } }catch{} }
 function releaseWake(){ try{ wakeLock?.release(); }catch{} wakeLock=null; }
-document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible" && ($("#scr-host").classList.contains("active")||$("#scr-play").classList.contains("active"))) requestWake(); });
+document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible" && ["#scr-host","#scr-play","#scr-display"].some(q=>$(q).classList.contains("active"))) requestWake(); });
 $("#btnCopyLink").onclick=()=>{
   const url=joinUrl();
-  (navigator.clipboard?.writeText(url)||Promise.reject()).then(()=>snack("参加リンクをコピーしました"),()=>snack(url,6000));
+  (navigator.clipboard?.writeText(url)||Promise.reject()).then(()=>snack(tr("参加リンクをコピーしました","Join link copied")),()=>snack(url,6000));
 };
-
-/* ===================== PARTICIPANT ===================== */
-const pl={ peer:null, conn:null, code:"", name:"", card:null, drawn:[], pid:"", lastBingo:0, lastReach:0, retry:null, alive:false };
-function newCard(){
-  const cols=[]; for(let c=0;c<5;c++){ const nums=shuffle(Array.from({length:15},(_,i)=>c*15+i+1)).slice(0,5); cols.push(nums); }
-  const card=[]; for(let r=0;r<5;r++) for(let c=0;c<5;c++) card.push(r===2&&c===2?0:cols[c][r]);
-  return card;
+function floatEmoji(e,name){
+  const s=document.createElement("div"); s.className="floaty"; s.style.left=8+Math.random()*80+"vw"; s.innerHTML=`<b>${e}</b><small>${escapeHtml(name||"")}</small>`;
+  document.body.appendChild(s); setTimeout(()=>s.remove(),3200);
 }
-const LINES=(()=>{ const L=[]; for(let i=0;i<5;i++){ L.push([0,1,2,3,4].map(j=>i*5+j)); L.push([0,1,2,3,4].map(j=>j*5+i)); }
-  L.push([0,6,12,18,24]); L.push([4,8,12,16,20]); return L; })();
 
+/* ===================== PARTICIPANT / DISPLAY ===================== */
+const pl={ role:"player", peer:null, conn:null, code:"", name:"", game:null, rules:R.normRules(), v2:false, cards:[], drawn:[], pid:"", bingo:0, reach:0, retry:null, alive:false, relay:false, fails:0, max:75 };
 const params=new URLSearchParams(location.search);
-if(params.get("room")){ $("#inCode").value=params.get("room").toUpperCase(); }
+if(params.get("room")) $("#inCode").value=params.get("room").toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,6);
 $("#inName").value=localStorage.getItem("bingo.name")||"";
 $("#inCode").addEventListener("input",e=>{ e.target.value=e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,""); });
-$("#inCode").addEventListener("keydown",e=>{ if(e.key==="Enter") $("#inName").focus(); });
+$("#inCode").addEventListener("keydown",e=>{ if(e.key==="Enter") pl.role==="display"?$("#btnJoin").click():$("#inName").focus(); });
 $("#inName").addEventListener("keydown",e=>{ if(e.key==="Enter") $("#btnJoin").click(); });
+function openJoin(role){
+  pl.role=role; const d=role==="display";
+  $("#nameField").classList.toggle("hidden",d); $("#joinHelp").classList.add("hidden");
+  $("#joinH1").textContent=$("#joinTitle").textContent=d?tr("大きな画面に映す","Use as a display"):tr("ルームに参加","Join a room");
+  $("#joinSub").textContent=d?tr("ホストのルームコードを入れると、この画面に抽選が映ります","Enter the host's room code to show the draw here"):tr("ホストの画面に表示されたコードを入力","Enter the code shown on the host's screen");
+  $("#btnJoinTxt").textContent=d?tr("映す","Show"):tr("参加する","Join"); $("#btnJoin .msr").textContent=d?"tv":"sports_esports";
+  show("scr-join"); setTimeout(()=>$("#inCode").focus(),300);
+}
 $("#btnJoin").onclick=()=>{
-  const code=$("#inCode").value.trim(), name=$("#inName").value.trim()||"ゲスト";
-  if(code.length!==6){ snack("6文字のルームコードを入力してください"); return; }
-  if(typeof Peer==="undefined"){ snack("通信ライブラリを読み込めませんでした"); return; }
-  localStorage.setItem("bingo.name",name);
+  const code=$("#inCode").value.trim(), name=$("#inName").value.trim()||tr("ゲスト","Guest");
+  if(code.length!==6){ snack(tr("6文字のルームコードを入力してください","Enter the 6-character room code")); return; }
+  if(typeof Peer==="undefined"){ snack(tr("通信ライブラリを読み込めませんでした","Could not load the connection library")); return; }
+  if(pl.role==="player") try{ localStorage.setItem("bingo.name",name); }catch{}
   joinRoom(code,name);
 };
+const newCards=()=>Array.from({length:pl.rules.cards},()=>R.newCard(pl.rules.max));
 function joinRoom(code,name){
-  leaveRoom(true);
-  pl.code=code; pl.name=name; pl.alive=true;
-  const saved=JSON.parse(localStorage.getItem("bingo.play."+code)||"null");
-  pl.card=saved?.card||newCard(); pl.pid=saved?.pid||Math.random().toString(36).slice(2,10); pl.drawn=saved?.drawn||[];
-  pl.lastBingo=0; pl.lastReach=0;
-  savePlay();
-  $("#btnJoin").disabled=true; $("#joinLoading").classList.remove("hidden");
-  pl.peer=new Peer();
-  pl.peer.on("open",connectHost);
-  pl.peer.on("error",err=>{
+  leaveRoom();
+  const s=(pl.role==="player"&&readJSON("bingo.play."+code))||{};
+  pl.code=code; pl.name=name; pl.alive=true; pl.fails=0; pl.relay=false; pl.v2=false;
+  pl.game=s.game||null; pl.rules=R.normRules(s.rules); pl.drawn=s.drawn||[]; pl.pid=s.pid||rid();
+  pl.cards=(s.cards||(s.card?[s.card]:[])); if(pl.cards.length!==pl.rules.cards||!pl.cards.every(c=>R.isValidCard(c,pl.rules.max))) pl.cards=newCards();
+  pl.bingo=pl.reach=0; savePlay();
+  $("#joinHelp").classList.add("hidden"); $("#btnJoin").disabled=true; $("#joinLoading").classList.remove("hidden");
+  setPlayStatus("wait",tr("サーバーに接続中…","Contacting the server…"));
+  const p=pl.peer=new Peer(peerOpts());
+  p.on("open",()=>{ if(pl.peer===p) connectHost(); });
+  p.on("error",err=>{
+    if(pl.peer!==p) return;
     if(err.type==="peer-unavailable"){
-      if($("#scr-join").classList.contains("active")){ snack("ルームが見つかりません。コードを確認してください"); joinFailed(); }
-      else { setPlayStatus("wait","ホストを待っています…"); scheduleRetry(); }
-    } else if(["network","server-error","socket-error","disconnected"].includes(err.type)){ setPlayStatus("wait","再接続中…"); scheduleRetry(); }
+      clearTimeout(pl.timer);
+      if($("#scr-join").classList.contains("active")){ snack(tr("ルームが見つかりません。コードを確認してください","Room not found. Check the code")); joinFailed(); }
+      else { setPlayStatus("wait",tr("ホストが戻るのを待っています…","Waiting for the host to come back…")); scheduleRetry(); }
+    } else if(["network","server-error","socket-error","socket-closed","disconnected"].includes(err.type)){ setPlayStatus("wait",tr("サーバーに再接続中…","Reconnecting to the server…")); scheduleRetry(); }
   });
-  pl.peer.on("disconnected",()=>{ if(pl.alive){ try{pl.peer.reconnect();}catch{} } });
+  p.on("disconnected",()=>{ if(pl.alive&&pl.peer===p&&!pl.conn?.open) scheduleRetry(); });
 }
-function joinFailed(){ $("#btnJoin").disabled=false; $("#joinLoading").classList.add("hidden"); leaveRoom(true); }
-function scheduleRetry(){ clearTimeout(pl.retry); if(!pl.alive) return; pl.retry=setTimeout(()=>{ if(pl.peer&&!pl.peer.destroyed&&!pl.peer.disconnected) connectHost(); else if(pl.peer&&pl.peer.disconnected) try{pl.peer.reconnect();}catch{} },3000); }
+function joinFailed(){ leaveRoom(); $("#btnJoin").disabled=false; $("#joinLoading").classList.add("hidden"); }
+function scheduleRetry(){ clearTimeout(pl.retry); if(!pl.alive) return; pl.retry=setTimeout(()=>{ const p=pl.peer; if(!p||p.destroyed) return; if(p.disconnected){ try{p.reconnect();}catch{} scheduleRetry(); } else connectHost(); },3000); }
 function connectHost(){
-  if(!pl.alive) return;
+  if(!pl.alive || pl.conn?.open) return;
+  clearTimeout(pl.timer); clearTimeout(pl.retry); const stale=pl.conn; pl.conn=null; try{ stale?.close(); }catch{}
+  setPlayStatus("wait",pl.relay?tr("中継サーバー経由で接続しています…","Connecting through a relay…"):tr("ホストに接続しています…","Connecting to the host…"));
+  try{ pl.peer.options.config.iceTransportPolicy=pl.relay?"relay":"all"; }catch{}
   const conn=pl.peer.connect(PEER_PREFIX+pl.code,{reliable:true,serialization:"json",metadata:{app:"m3e-bingo",v:PROTO_V}}); pl.conn=conn;
+  if(!conn) return scheduleRetry();
+  // A blocked network never reports an error by itself, so give up after a while and alternate direct / relay.
+  pl.timer=setTimeout(()=>{ if(pl.conn!==conn||conn.open||!pl.alive) return; pl.fails++; pl.relay=!pl.relay;
+    if(pl.fails>=2) $("#joinHelp").classList.remove("hidden"); connectHost(); },12000);
+  let greeted=false; const greet=()=>{ if(greeted) return; greeted=true; conn.send(msgOut({t:"hello",name:pl.name,pid:pl.role==="display"?"display-"+pl.pid:pl.pid,role:pl.role,client:"web"})); };
   conn.on("open",()=>{
-    conn.send(msgOut({t:"hello",name:pl.name,pid:pl.pid,client:"web"}));
+    if(pl.conn!==conn) return conn.close();
+    clearTimeout(pl.timer); pl.fails=0; greet();
     $("#btnJoin").disabled=false; $("#joinLoading").classList.add("hidden");
-    if(!$("#scr-play").classList.contains("active")){ $("#playTitle").textContent=`${pl.name} ・ ${pl.code}`; renderCard(); setNow(pl.drawn.at(-1)??null); show("scr-play"); requestWake(); }
-    setPlayStatus("ok","接続中");
+    const id=pl.role==="display"?"scr-display":"scr-play";
+    if(!$("#"+id).classList.contains("active")){ renderPlay(); setNow(pl.drawn.at(-1)??null); show(id); requestWake(); }
+    setPlayStatus("ok",pl.relay?tr("接続中(中継)","Connected (relay)"):tr("接続中","Connected"));
   });
-  conn.on("data",d=>onPlayMsg(msgIn(d)));
-  conn.on("close",()=>{ if(pl.alive && pl.conn===conn){ setPlayStatus("wait","切断されました。再接続中…"); scheduleRetry(); } });
+  conn.on("data",d=>{ if(pl.conn===conn){ greet(); onPlayMsg(msgIn(d)); } });
+  const lost=()=>{ if(pl.alive && pl.conn===conn && !(pl.timer&&!greeted)){ pl.conn=null; setPlayStatus("wait",tr("切断されました。再接続中…","Connection lost. Reconnecting…")); scheduleRetry(); } };
+  conn.on("close",lost); conn.on("iceStateChanged",s=>{ if(s==="failed"&&greeted){ try{conn.close();}catch{} lost(); } });
 }
-function setPlayStatus(s,t){ $("#playDot").className="status-dot "+s; $("#playStatus").textContent=t; }
-function savePlay(){ localStorage.setItem("bingo.play."+pl.code, JSON.stringify({card:pl.card,pid:pl.pid,drawn:pl.drawn})); }
-function leaveRoom(silent){
-  pl.alive=false; clearTimeout(pl.retry); stopRoll(); releaseWake();
-  try{ pl.conn?.close(); }catch{} try{ pl.peer?.destroy(); }catch{}
-  pl.conn=null; pl.peer=null;
+function setPlayStatus(s,t){ ["#playDot","#dispDot"].forEach(q=>$(q).className="status-dot "+s); ["#playStatus","#dispStatus","#joinStatus"].forEach(q=>$(q).textContent=t); }
+function savePlay(){ if(pl.role==="player"&&pl.code) writeJSON("bingo.play."+pl.code,{cards:pl.cards,game:pl.game,rules:pl.rules,pid:pl.pid,drawn:pl.drawn}); }
+function leaveRoom(){
+  pl.alive=false; clearTimeout(pl.retry); clearTimeout(pl.timer); stopRoll(); releaseWake();
+  const c=pl.conn,p=pl.peer; pl.conn=pl.peer=null; try{ c?.close(); }catch{} try{ p?.destroy(); }catch{}
 }
+const send=m=>{ try{ if(pl.conn?.open) pl.conn.send(msgOut(m)); }catch{} };
 function onPlayMsg(msg){
-  if(!msg) return;
-  if(msg.t==="rolling"){ $("#nText").textContent="抽選中…"; startRoll(); return; }
-  stopRoll();
-  if(msg.t==="reset"){ pl.card=newCard(); pl.drawn=[]; savePlay(); pl.lastBingo=pl.lastReach=0; renderCard(); setNow(null); snack("新しいゲームが始まりました。カードが新しくなりました"); sendStatus(); return; }
-  if(msg.t==="sync"||msg.t==="draw"){
-    const prev=new Set(pl.drawn); pl.drawn=msg.drawn||[]; savePlay();
-    const fresh = msg.t==="draw" ? msg.n : null;
-    renderCard(prev); setNow(pl.drawn.at(-1)??null, msg.t==="draw");
-    if(fresh && pl.card.includes(fresh)) sfx.open();
-    sendStatus();
+  if(!msg||typeof msg!=="object") return;
+  switch(msg.t){
+    case "rolling": $("#nText").textContent=tr("抽選中…","Drawing…"); startRoll(); return;
+    case "react": if(REACTIONS.includes(msg.e)) floatEmoji(msg.e,String(msg.name||"").slice(0,20)); return;
+    case "roster": renderDisplayRoster(msg); return;
+    case "name": pl.name=String(msg.name||pl.name).slice(0,20); try{ localStorage.setItem("bingo.name",pl.name); }catch{} renderPlay(); return;
+    case "prize": { const t=msg.prize?`🎁 ${String(msg.prize).slice(0,40)}`:tr("おめでとう!","Congratulations!"); pl.won={rank:msg.rank|0,prize:String(msg.prize||"")}; renderPlay();
+      celebrate(tr(`${msg.rank|0}番目!`,`No. ${msg.rank|0}!`),t); return; }
+    case "kick": leaveRoom(); show("scr-home"); snack(tr("ホストがあなたを退出させました","The host removed you from the room"),5000); return;
+    case "rules": {
+      const first=!pl.v2; pl.v2=true;
+      if(msg.game!==pl.game){ const had=pl.game; pl.game=String(msg.game||""); pl.rules=R.normRules(msg); pl.cards=newCards(); pl.drawn=[]; pl.bingo=pl.reach=0; pl.won=null; stopRoll(); savePlay(); renderPlay(); setNow(null);
+        if(pl.role==="player"&&(had||!first)) snack(tr("新しいゲームが始まりました。カードが新しくなりました","A new game started and you have new cards")); }
+      if(pl.role==="player") send({t:"cards",game:pl.game,cards:pl.cards}); return; }
+    case "cards": if(msg.game===pl.game && Array.isArray(msg.cards) && msg.cards.length===pl.rules.cards && msg.cards.every(c=>R.isValidCard(c,pl.rules.max))){
+        if(JSON.stringify(msg.cards)!==JSON.stringify(pl.cards)){ pl.cards=msg.cards; pl.bingo=pl.reach=0; savePlay(); renderPlay(); } } return;
+    case "reset": if(pl.v2) return; // v2 hosts already sent new rules
+      stopRoll(); pl.cards=newCards(); pl.drawn=[]; pl.bingo=pl.reach=0; savePlay(); renderPlay(); setNow(null); snack(tr("新しいゲームが始まりました。カードが新しくなりました","A new game started and you have new cards")); sendStatus(); return;
+    case "sync": case "draw": {
+      stopRoll(); const prev=new Set(pl.drawn); pl.drawn=(Array.isArray(msg.drawn)?msg.drawn:[]).filter(n=>Number.isInteger(n)&&n>=1&&n<=pl.rules.max); savePlay();
+      renderPlay(prev); setNow(pl.drawn.at(-1)??null, msg.t==="draw");
+      if(msg.t==="draw"){ if(pl.role==="display"){ sfx.hit(); speak(msg.n,pl.rules.max); } else if(pl.cards.some(c=>c.includes(msg.n))) sfx.open(); }
+      sendStatus(); }
   }
 }
 let rollT=null, rollTO=null;
-function startRoll(){ stopRoll(); $("#nBall").classList.add("rolling");
-  rollT=setInterval(()=>{ const r=1+Math.random()*75|0; $("#nNum").textContent=r; $("#nLetter").textContent=letterOf(r); },70);
-  rollTO=setTimeout(()=>{ stopRoll(); setNow(pl.drawn.at(-1)??null); },5000); }
-function stopRoll(){ clearInterval(rollT); clearTimeout(rollTO); rollT=null; $("#nBall").classList.remove("rolling"); }
+function startRoll(){ stopRoll(); $("#nBall").classList.add("rolling"); $("#dBall").classList.add("rolling"); $("#dNum").classList.remove("idle"); if(pl.role==="display") sfx.roll(1.8);
+  rollT=setInterval(()=>{ const r=1+Math.random()*pl.rules.max|0, l=lt(r,pl.rules.max); $("#nNum").textContent=$("#dNum").textContent=r; $("#nLetter").textContent=$("#dLetter").textContent=l; },70);
+  rollTO=setTimeout(()=>{ stopRoll(); setNow(pl.drawn.at(-1)??null); },6000); }
+function stopRoll(){ clearInterval(rollT); clearTimeout(rollTO); rollT=null; $("#nBall").classList.remove("rolling"); $("#dBall").classList.remove("rolling"); }
 function setNow(n,animate){
-  const b=$("#nBall");
-  if(n==null){ $("#nNum").textContent="--"; $("#nLetter").textContent="-"; $("#nText").textContent="ホストの抽選を待っています"; return; }
-  $("#nNum").textContent=n; $("#nLetter").textContent=letterOf(n);
-  $("#nText").textContent = pl.card.includes(n)? `${letterOf(n)}-${n} あった!` : `${letterOf(n)}-${n}`;
-  if(animate){ b.classList.remove("pop"); void b.offsetWidth; b.classList.add("pop"); }
+  const b=pl.role==="display"?$("#dBall"):$("#nBall");
+  $("#dNum").classList.toggle("idle",n==null);
+  if(n==null){ $("#nNum").textContent="--"; $("#dNum").textContent="READY"; $("#nLetter").textContent="-"; $("#dLetter").textContent=""; $("#nText").textContent=tr("ホストの抽選を待っています","Waiting for the first draw"); return; }
+  const l=lt(n,pl.rules.max); $("#nNum").textContent=$("#dNum").textContent=n; $("#nLetter").textContent=$("#dLetter").textContent=l;
+  $("#nText").textContent = pl.cards.some(c=>c.includes(n))? tr(`${l}-${n} あった!`,`${l}-${n} — hit!`) : `${l}-${n}`;
+  if(animate){ b.classList.remove("pop"); void b.offsetWidth; b.classList.add("pop"); $("#srLive").textContent=$("#nText").textContent; }
 }
-function evalCard(){
-  const set=new Set(pl.drawn); const open=pl.card.map(n=>n===0||set.has(n));
-  let bingo=0, reach=0; const lineCells=new Set(), reachCells=new Set();
-  LINES.forEach(L=>{ const k=L.filter(i=>open[i]).length; if(k===5){ bingo++; L.forEach(i=>lineCells.add(i)); } else if(k===4){ reach++; L.forEach(i=>{ if(!open[i]) reachCells.add(i); }); } });
-  return {open,bingo,reach,lineCells,reachCells};
-}
-function renderCard(prevSet){
-  const ev=evalCard();
-  let h=LET.split("").map(l=>`<div class="h">${l}</div>`).join("");
-  pl.card.forEach((n,i)=>{
+function evalAll(){ return pl.cards.map(c=>R.evaluate(c,pl.drawn,pl.rules.pattern)); }
+function cardHTML(card,ev,prev){
+  const target=R.patternOf(pl.rules.pattern).mask, goal=target&&target.length<25?new Set(target):null;
+  return `<div class="bcard" role="grid">`+LET.split("").map(l=>`<div class="h">${l}</div>`).join("")+card.map((n,i)=>{
     const cls=["cell"]; if(n===0) cls.push("free"); else if(ev.open[i]) cls.push("open");
-    if(ev.lineCells.has(i)) cls.push("line"); if(ev.reachCells.has(i)) cls.push("reach");
-    const isNew = prevSet && n && ev.open[i] && !prevSet.has(n);
-    h+=`<div class="${cls.join(" ")}" ${isNew?'':'style="animation:none"'}>${n===0?"FREE":n}</div>`;
-  });
-  $("#bcard").innerHTML=h;
-  $("#pCount").textContent=pl.drawn.length;
-  $("#pOpenN").textContent=ev.open.filter(Boolean).length;
-  $("#pReach").classList.toggle("hidden",!ev.reach); $("#pReachN").textContent=ev.reach;
-  $("#pBingo").classList.toggle("hidden",!ev.bingo); $("#pBingoN").textContent=ev.bingo;
-  if(prevSet){
-    if(ev.bingo>pl.lastBingo){ celebrate(ev.bingo>1?`${ev.bingo} BINGO!`:"BINGO!","おめでとう!"); sfx.bingo(); if(navigator.vibrate) navigator.vibrate([100,60,100,60,300]); }
-    else if(ev.reach>pl.lastReach){ snack("リーチ!"); sfx.reach(); if(navigator.vibrate) navigator.vibrate(80); }
-  }
-  pl.lastBingo=ev.bingo; pl.lastReach=ev.reach;
+    if(ev.lineCells.includes(i)) cls.push("line"); if(ev.reachCells.includes(i)) cls.push("reach"); if(goal&&!goal.has(i)) cls.push("off");
+    const isNew=prev&&n&&ev.open[i]&&!prev.has(n);
+    return `<div class="${cls.join(" ")}" role="gridcell" aria-label="${n===0?"FREE":n}${ev.open[i]&&n?tr(" 開いた"," open"):""}${ev.reachCells.includes(i)?tr(" リーチ"," one away"):""}" ${isNew?"":'style="animation:none"'}>${n===0?"FREE":n}</div>`; }).join("")+`</div>`;
 }
-function sendStatus(){ const ev=evalCard(); try{ pl.conn?.open && pl.conn.send(msgOut({t:"status",pid:pl.pid,reach:ev.reach,bingo:ev.bingo})); }catch{} }
+function renderPlay(prev){
+  if(pl.role==="display") return renderDisplay();
+  const evs=evalAll(), bingo=evs.reduce((a,e)=>a+e.bingo,0), reach=evs.reduce((a,e)=>a+e.reach,0);
+  $("#playTitle").textContent=`${pl.name} ・ ${pl.code}`;
+  $("#cards").className="cards n"+pl.cards.length; $("#cards").innerHTML=pl.cards.map((c,i)=>cardHTML(c,evs[i],prev)).join("");
+  $("#pRule").textContent=patName(pl.rules.pattern); $("#pCount").textContent=pl.drawn.length;
+  $("#pOpenN").textContent=evs.reduce((a,e)=>a+e.open.filter(Boolean).length,0);
+  $("#pReach").classList.toggle("hidden",!reach); $("#pReachN").textContent=reach;
+  $("#pBingo").classList.toggle("hidden",!bingo); $("#pBingoN").textContent=bingo;
+  $("#pWon").classList.toggle("hidden",!pl.won||!bingo); if(pl.won) $("#pWonT").textContent=tr(`${pl.won.rank}番目`,`No. ${pl.won.rank}`)+(pl.won.prize?` ・ ${pl.won.prize}`:"");
+  $("#reactBar").classList.toggle("hidden",!pl.v2);
+  if(prev){
+    if(bingo>pl.bingo){ celebrate(bingo>1?`${bingo} BINGO!`:"BINGO!",tr("おめでとう!","Congratulations!")); sfx.bingo(); navigator.vibrate?.([100,60,100,60,300]); }
+    else if(reach>pl.reach){ snack(tr("リーチ!","One number away!")); sfx.reach(); navigator.vibrate?.(80); }
+  }
+  pl.bingo=bingo; pl.reach=reach;
+}
+function sendStatus(){ if(pl.role!=="player") return; const e=evalAll(); send({t:"status",pid:pl.pid,reach:e.reduce((a,x)=>a+x.reach,0),bingo:e.reduce((a,x)=>a+x.bingo,0)}); }
+$("#reactBar").innerHTML=REACTIONS.map(e=>`<button class="react ripple" data-e="${e}" aria-label="${e}">${e}</button>`).join("");
+let reactAt=0;
+$("#reactBar").onclick=e=>{ const b=e.target.closest("[data-e]"); if(!b||Date.now()-reactAt<500) return; reactAt=Date.now(); send({t:"react",e:b.dataset.e}); floatEmoji(b.dataset.e,""); };
+
+/* ---- Display (TV / projector) ---- */
+function renderDisplay(){
+  const d=pl.drawn, max=pl.rules.max;
+  paintBoard($("#dBoard"),max,d);
+  $("#dCount").textContent=`${d.length} / ${max}`; $("#dRule").textContent=patName(pl.rules.pattern); $("#dCode").textContent=pl.code;
+  $("#dLast").innerHTML=d.slice(-8).reverse().map(n=>`<div class="mini">${n}</div>`).join("");
+  $("#dBg").style.setProperty("--bgshape",`var(--shape-${BG_SEQ[d.length%BG_SEQ.length]})`);
+  $("#dBall").style.setProperty("--ballshape",d.length?`var(--shape-${BALL_SEQ[d.length%BALL_SEQ.length]})`:"var(--shape-circle)");
+  if($("#dQr").dataset.code!==pl.code&&window.__qr){ $("#dQr").dataset.code=pl.code; window.__qr(joinUrl(pl.code)).then(u=>{ $("#dQr img").src=u; $("#dQr").classList.remove("hidden"); },()=>{}); }
+}
+let dispWon=new Set(), dispGame=null;
+function renderDisplayRoster(msg){
+  const list=(Array.isArray(msg.list)?msg.list:[]).map(x=>({name:String(x.name||""),bingo:x.bingo|0,reach:x.reach|0,at:x.at??null,rank:x.rank??null,prize:x.prize?String(x.prize):null}));
+  $("#dRoster").innerHTML=rosterHTML(list.slice(0,12),false);
+  const won=list.filter(x=>x.at!=null), key=x=>x.rank+":"+x.name, seen=dispGame===pl.game;
+  if(seen){ const f=won.filter(x=>!dispWon.has(key(x))); if(f.length){ celebrate("BINGO!",f.map(x=>x.name+tr(" さん","")+(x.prize?` 🎁 ${x.prize}`:"")).join(" / ")); sfx.bingo(); } }
+  dispGame=pl.game; dispWon=new Set(won.map(key));
+}
+$("#dFs").onclick=()=>{ if(document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen?.().catch(()=>{}); };
 
 /* ===================== Celebration + confetti ===================== */
 let celT;
@@ -1415,7 +1821,19 @@ function confetti(){
 }
 
 // Deep link: ?room=CODE opens join screen
-if(params.get("room")) show("scr-join");
+if(params.get("room")) openJoin(params.get("display")?"display":"player");
+
+/* ---- Language and readability ---- */
+function applyLook(){ document.documentElement.classList.toggle("bignum",$("#optBig").checked); document.documentElement.classList.toggle("marks",$("#optMarks").checked); }
+["#optBig","#optMarks"].forEach(q=>$(q).addEventListener("change",applyLook)); applyLook();
+function refreshLang(){
+  applyLang(); applyTheme(); updateBgmUI(); $$("#segLang button").forEach(b=>b.classList.toggle("sel",b.dataset.s===store.get("lang","auto")));
+  if($("#scr-host").classList.contains("active")) renderHost();
+  if($("#scr-play").classList.contains("active")||$("#scr-display").classList.contains("active")){ renderPlay(); setNow(pl.drawn.at(-1)??null); }
+}
+$("#segLang").onclick=e=>{ const b=e.target.closest("button"); if(b){ store.set("lang",b.dataset.s); refreshLang(); } };
+refreshLang();
+if("serviceWorker" in navigator && location.protocol==="https:") navigator.serviceWorker.register("sw.js").catch(e=>console.warn(e));
 </script>
 </body>
 </html>

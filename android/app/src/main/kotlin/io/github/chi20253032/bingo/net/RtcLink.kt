@@ -30,7 +30,7 @@ object Rtc {
         }
     }
 
-    fun config(): PeerConnection.RTCConfiguration {
+    fun config(relayOnly: Boolean = false): PeerConnection.RTCConfiguration {
         val servers = PeerJsSignal.DEFAULT_ICE.map { s ->
             PeerConnection.IceServer.builder(s.urls).apply {
                 s.username?.let { setUsername(it) }
@@ -38,6 +38,7 @@ object Rtc {
             }.createIceServer()
         }
         return PeerConnection.RTCConfiguration(servers).apply {
+            if (relayOnly) iceTransportsType = PeerConnection.IceTransportsType.RELAY
             sdpSemantics = PeerConnection.SdpSemantics.UNIFIED_PLAN
             continualGatheringPolicy = PeerConnection.ContinualGatheringPolicy.GATHER_CONTINUALLY
         }
@@ -57,6 +58,7 @@ class RtcLink private constructor(
     val serialization: Serialization,
     private val signal: (String) -> Unit,
     private val events: Events,
+    relayOnly: Boolean = false,
 ) {
     interface Events {
         fun onOpen(link: RtcLink)
@@ -69,8 +71,9 @@ class RtcLink private constructor(
     private var remoteSet = false
     @Volatile var isOpen = false; private set
     @Volatile private var closed = false
+    @Volatile var wasOpen = false; private set
 
-    private val pc: PeerConnection = Rtc.factory(context).createPeerConnection(Rtc.config(), object : PeerConnection.Observer {
+    private val pc: PeerConnection = Rtc.factory(context).createPeerConnection(Rtc.config(relayOnly), object : PeerConnection.Observer {
         override fun onIceCandidate(c: IceCandidate) {
             signal(PeerJsSignal.candidate(remotePeer, connectionId, c.sdp, c.sdpMid, c.sdpMLineIndex))
         }
@@ -97,7 +100,7 @@ class RtcLink private constructor(
             override fun onBufferedAmountChange(previousAmount: Long) {}
             override fun onStateChange() {
                 when (dc.state()) {
-                    DataChannel.State.OPEN -> { isOpen = true; events.onOpen(this@RtcLink) }
+                    DataChannel.State.OPEN -> { isOpen = true; wasOpen = true; events.onOpen(this@RtcLink) }
                     DataChannel.State.CLOSED -> close()
                     else -> {}
                 }
@@ -107,7 +110,7 @@ class RtcLink private constructor(
                 decode(bytes, buffer.binary)?.let { events.onMessage(this@RtcLink, it) }
             }
         })
-        if (dc.state() == DataChannel.State.OPEN) { isOpen = true; events.onOpen(this) }
+        if (dc.state() == DataChannel.State.OPEN) { isOpen = true; wasOpen = true; events.onOpen(this) }
     }
 
     private fun decode(bytes: ByteArray, binary: Boolean): Msg? {
@@ -174,8 +177,8 @@ class RtcLink private constructor(
     }
 
     companion object {
-        fun offerer(context: Context, hostPeer: String, signal: (String) -> Unit, events: Events, metadata: Map<String, Any?>): RtcLink =
-            RtcLink(context, hostPeer, PeerJsSignal.randomConnectionId(), Serialization.JSON, signal, events).also { it.startOffer(metadata) }
+        fun offerer(context: Context, hostPeer: String, signal: (String) -> Unit, events: Events, metadata: Map<String, Any?>, relayOnly: Boolean = false): RtcLink =
+            RtcLink(context, hostPeer, PeerJsSignal.randomConnectionId(), Serialization.JSON, signal, events, relayOnly).also { it.startOffer(metadata) }
 
         fun answerer(context: Context, offer: PeerJsSignal.Incoming.Offer, signal: (String) -> Unit, events: Events): RtcLink =
             RtcLink(context, offer.src, offer.connectionId, offer.serialization, signal, events).also { it.startAnswer(offer.sdp) }

@@ -38,7 +38,7 @@ class PeerJsClient(
 
     fun start() {
         if (destroyed) return
-        val req = Request.Builder().url(PeerJsSignal.socketUrl(id, token)).build()
+        val req = Request.Builder().url(socketUrl(id, token)).build()
         socket = http.newWebSocket(req, object : WebSocketListener() {
             override fun onMessage(webSocket: WebSocket, text: String) {
                 val m = PeerJsSignal.parse(text) ?: return
@@ -87,6 +87,12 @@ class PeerJsClient(
     }
 
     companion object {
+        /** `host:port` of a local PeerServer over plain ws. Only debug builds ever set this (see MainActivity). */
+        @Volatile var testServer: String? = null
+        private fun socketUrl(id: String, token: String): String = testServer?.split(":")?.let { (h, p) ->
+            PeerJsSignal.socketUrl(id, token, host = h, port = p.toInt(), scheme = "ws")
+        } ?: PeerJsSignal.socketUrl(id, token)
+
         val http: OkHttpClient by lazy {
             OkHttpClient.Builder().pingInterval(20, TimeUnit.SECONDS).connectTimeout(10, TimeUnit.SECONDS).build()
         }

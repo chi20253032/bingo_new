@@ -6,7 +6,10 @@ import android.speech.tts.TextToSpeech
 import androidx.media3.common.MediaItem
 import androidx.media3.common.Player
 import androidx.media3.exoplayer.ExoPlayer
+import io.github.chi20253032.bingo.Lang
 import io.github.chi20253032.bingo.core.Bingo
+import io.github.chi20253032.bingo.data.VoiceStyle
+import io.github.chi20253032.bingo.tr
 import io.github.chi20253032.bingo.data.UserTrack
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -81,15 +84,23 @@ class AudioEngine(private val context: Context) {
     fun reach() { if (sfxEnabled) synth.sfxReach() }
     fun bingo() { if (sfxEnabled) synth.sfxBingo() }
 
-    fun speak(n: Int) {
+    var voice = VoiceStyle.NORMAL
+
+    fun speak(n: Int, max: Int = Bingo.MAX) {
         val t = tts ?: TextToSpeech(context) { status ->
             ttsReady = status == TextToSpeech.SUCCESS
-            if (ttsReady) { tts?.language = Locale.JAPANESE; say(n) }
+            if (ttsReady) say(n, max)
         }.also { tts = it }
-        if (ttsReady) say(n)
+        if (ttsReady) say(n, max)
     }
 
-    private fun say(n: Int) { tts?.speak("${Bingo.letterOf(n)}の、$n", TextToSpeech.QUEUE_FLUSH, null, "n$n") }
+    private fun say(n: Int, max: Int) {
+        val t = tts ?: return
+        t.language = if (Lang.en) Locale.US else Locale.JAPANESE
+        t.setSpeechRate(voice.rate); t.setPitch(voice.pitch)
+        val l = Bingo.letterOf(n, max)
+        t.speak(tr("${l}の、$n", "$l, $n"), TextToSpeech.QUEUE_FLUSH, null, "n$n")
+    }
 
     fun release() {
         synth.stopTrack()

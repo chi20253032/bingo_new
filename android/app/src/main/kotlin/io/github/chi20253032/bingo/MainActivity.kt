@@ -24,6 +24,13 @@ import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.toShape
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.CompositionLocalProvider
+import io.github.chi20253032.bingo.game.PlayEvent
+import io.github.chi20253032.bingo.net.PeerJsClient
+import io.github.chi20253032.bingo.ui.components.LocalLook
+import io.github.chi20253032.bingo.ui.screens.HistorySheet
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -63,10 +70,11 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        if (applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE != 0) intent?.getStringExtra("peerServer")?.let { PeerJsClient.testServer = it }
         handle(intent)
         setContent {
             val settings by app.settings.collectAsState()
-            BingoTheme(settings) { BingoRoot(deepLinkCode) }
+            BingoTheme(settings) { CompositionLocalProvider(LocalLook provides settings) { BingoRoot(deepLinkCode) } }
         }
     }
 
@@ -95,37 +103,45 @@ private fun BingoRoot(deepLink: MutableStateFlow<String?>) {
     val settings by app.settings.collectAsState()
     var screen by rememberSaveable { mutableStateOf(Screen.HOME) }
     var prefill by rememberSaveable { mutableStateOf<String?>(null) }
+    var asDisplay by rememberSaveable { mutableStateOf(false) }
+    var notice by remember { mutableStateOf<String?>(null) }
     var sheet by remember { mutableStateOf<String?>(null) }
     var celebration by remember { mutableStateOf<Triple<Long, String, String>?>(null) }
     val link by deepLink.collectAsState()
-    LaunchedEffect(link) { link?.let { prefill = it; screen = Screen.JOIN; deepLink.value = null } }
 
     val hostOnline: HostViewModel = viewModel(key = "host-online")
     val hostOffline: HostViewModel = viewModel(key = "host-offline")
     val play: PlayViewModel = viewModel(key = "play")
+    LaunchedEffect(link) { link?.let { play.leave(); hostOnline.stop(); hostOffline.stop(); prefill = it; asDisplay = false; screen = Screen.JOIN; deepLink.value = null } }
+    LaunchedEffect(play) { play.events.collect { if (it == PlayEvent.Kicked) { screen = Screen.HOME; notice = tr("ホストがあなたを退出させました", "The host removed you from the room") } } }
+    // The process was recreated while in a room: rejoining needs the code, so go through the join screen.
+    LaunchedEffect(Unit) { if (screen == Screen.PLAY && !play.ui.value.joined) screen = Screen.JOIN }
+    val home = { hostOnline.stop(); hostOffline.stop(); screen = Screen.HOME }
     val celebrate: (String, String) -> Unit = { t, s -> celebration = Triple(System.nanoTime(), t, s) }
     val openTheme = { sheet = "theme" }
     val openBgm = { sheet = "bgm" }
 
-    BackHandler(enabled = screen != Screen.HOME && screen != Screen.PLAY) { if (screen == Screen.JOIN) play.leave(); screen = Screen.HOME }
+    BackHandler(enabled = screen != Screen.HOME && screen != Screen.PLAY) { if (screen == Screen.JOIN) play.leave(); home() }
 
     Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surfaceContainer)) {
         AnimatedContent(screen, transitionSpec = { (fadeIn() + scaleIn(initialScale = .96f)) togetherWith fadeOut() }, label = "screen") { s ->
             when (s) {
                 Screen.HOME -> HomeScreen(tv, onMode = { m ->
-                    screen = when (m) { Mode.ONLINE_HOST -> Screen.HOST_ONLINE; Mode.OFFLINE -> Screen.HOST_OFFLINE; Mode.JOIN -> Screen.JOIN }
-                }, onTheme = openTheme, onBgm = openBgm)
-                Screen.HOST_ONLINE -> HostScreen(hostOnline, true, tv, settings, { screen = Screen.HOME }, openTheme, openBgm, celebrate)
-                Screen.HOST_OFFLINE -> HostScreen(hostOffline, false, tv, settings, { screen = Screen.HOME }, openTheme, openBgm, celebrate)
-                Screen.JOIN -> JoinScreen(play, prefill, settings, tv, { screen = Screen.HOME }, { screen = Screen.PLAY }, openTheme, openBgm)
+                    screen = when (m) { Mode.ONLINE_HOST -> Screen.HOST_ONLINE; Mode.OFFLINE -> Screen.HOST_OFFLINE; Mode.JOIN, Mode.DISPLAY -> { asDisplay = m == Mode.DISPLAY; Screen.JOIN } }
+                }, onTheme = openTheme, onBgm = openBgm, onHistory = { sheet = "history" })
+                Screen.HOST_ONLINE -> HostScreen(hostOnline, true, tv, settings, home, openTheme, openBgm, celebrate)
+                Screen.HOST_OFFLINE -> HostScreen(hostOffline, false, tv, settings, home, openTheme, openBgm, celebrate)
+                Screen.JOIN -> JoinScreen(play, asDisplay, prefill, settings, tv, { screen = Screen.HOME }, { screen = Screen.PLAY }, openTheme, openBgm)
                 Screen.PLAY -> PlayScreen(play, { screen = Screen.HOME }, openTheme, openBgm, celebrate)
             }
         }
         celebration?.let { (key, title, sub) -> Celebration(key, title, sub) { celebration = null } }
     }
+    notice?.let { AlertDialog(onDismissRequest = { notice = null }, text = { Text(it) }, confirmButton = { TextButton(onClick = { notice = null }) { Text("OK") } }) }
     when (sheet) {
         "theme" -> ThemeSheet(settings) { sheet = null }
         "bgm" -> BgmSheet(settings) { sheet = null }
+        "history" -> HistorySheet { sheet = null }
     }
 }
 
@@ -150,7 +166,7 @@ private fun Celebration(key: Long, title: String, sub: String, onDone: () -> Uni
         ) {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(title, style = MaterialTheme.typography.displayLargeEmphasized, color = cs.onTertiary, textAlign = TextAlign.Center)
-                Text(sub, style = MaterialTheme.typography.headlineSmallEmphasized, color = cs.onTertiary)
+                Text(sub, style = MaterialTheme.typography.headlineSmallEmphasized, color = cs.onTertiary, textAlign = TextAlign.Center, maxLines = 3, modifier = Modifier.fillMaxWidth(.7f))
             }
         }
         Confetti(key)

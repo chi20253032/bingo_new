@@ -30,13 +30,16 @@ object PeerJsSignal {
     val DEFAULT_ICE = listOf(
         IceServer(listOf("stun:stun.l.google.com:19302")),
         IceServer(
-            listOf("turn:eu-0.turn.peerjs.com:3478", "turn:us-0.turn.peerjs.com:3478"),
+            listOf(
+                "turn:eu-0.turn.peerjs.com:3478", "turn:us-0.turn.peerjs.com:3478",
+                "turn:eu-0.turn.peerjs.com:3478?transport=tcp", "turn:us-0.turn.peerjs.com:3478?transport=tcp",
+            ),
             username = "peerjs", credential = "peerjsp",
         ),
     )
 
-    fun socketUrl(id: String, token: String, host: String = HOST, port: Int = PORT, path: String = PATH, key: String = KEY): String =
-        "wss://$host:$port$path" + "peerjs?key=$key&id=$id&token=$token&version=$CLIENT_VERSION"
+    fun socketUrl(id: String, token: String, host: String = HOST, port: Int = PORT, path: String = PATH, key: String = KEY, scheme: String = "wss"): String =
+        "$scheme://$host:$port$path" + "peerjs?key=$key&id=$id&token=$token&version=$CLIENT_VERSION"
 
     enum class Serialization(val wire: String) {
         JSON("json"), BINARY("binary"), BINARY_UTF8("binary-utf8"), RAW("raw"), NONE("none");

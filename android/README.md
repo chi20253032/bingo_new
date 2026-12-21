@@ -8,7 +8,7 @@ Web 版(https://chi20253032.github.io/bingo_new/)とプロトコル互換で、�
 - `:app` — Android アプリ。PeerJS サーバー(0.peerjs.com)へ OkHttp WebSocket、WebRTC DataChannel(stream-webrtc-android)。
   M3E: MaterialExpressiveTheme / MotionScheme.expressive / MaterialShapes モーフ / LargeFlexibleTopAppBar /
   HorizontalFloatingToolbar / 接続 ToggleButton / SegmentedListItem / LoadingIndicator / Wavy progress。
-  BGM(内蔵シンセ3曲・端末内音楽ファイル)、効果音、読み上げ、QR 表示/読み取り、ディープリンク。
+  BGM(内蔵シンセ6曲・端末内音楽ファイル)、効果音、読み上げ、QR 表示/読み取り、ディープリンク。
   TV: D-pad フォーカス、横長レイアウト、決定/再生ボタンで抽選、LEANBACK_LAUNCHER。
 
 ## ビルド
@@ -20,4 +20,6 @@ cd android && ./gradlew :core:test :app:assembleDebug
 ## 注意
 - `https://chi20253032.github.io/bingo_new/?room=XXXX` の App Links 検証には
   `chi20253032.github.io` リポジトリのルートに `/.well-known/assetlinks.json` が必要(未設置でも `bingo://join/CODE` は動作)。
-- release は debug 署名(配布前に独自キーへ差し替え)。
+- 署名: 環境変数 `BINGO_KEYSTORE`(ファイル)と `BINGO_KEYSTORE_PASSWORD` があれば正式な鍵で、なければそのマシンの debug 鍵で署名する。
+  CI の debug 鍵は毎回変わるため、Secrets に `BINGO_KEYSTORE_B64` / `BINGO_KEYSTORE_PASSWORD` を登録しないと、APK 同士の上書き更新はできない。
+- 相互接続テスト: debug ビルドは `--es peerServer 10.0.2.2:9100` を付けて起動するとローカルの PeerServer を使う。

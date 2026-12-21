@@ -13,19 +13,25 @@ import kotlin.random.Random
 
 /** Built-in generative BGM tracks; same definitions as the web version. */
 data class SynthTrack(
-    val id: String, val name: String, val desc: String, val bpm: Int,
+    val id: String, val name: String, val desc: String, val descEn: String, val bpm: Int,
     val prog: List<IntArray>, val lead: Wave, val pattern: IntArray,
 )
 
 enum class Wave { SINE, SQUARE, SAW, TRIANGLE, NOISE }
 
 val BUILTIN_TRACKS = listOf(
-    SynthTrack("pop", "Party Pop", "明るいパーティー", 124,
+    SynthTrack("pop", "Party Pop", "明るいパーティー", "Bright and cheerful", 124,
         listOf(intArrayOf(60, 64, 67), intArrayOf(57, 60, 64), intArrayOf(53, 57, 60), intArrayOf(55, 59, 62)), Wave.SQUARE, intArrayOf(0, 1, 2, 1, 0, 2, 1, 2)),
-    SynthTrack("chill", "Lo-fi Chill", "ゆったり雑談向け", 84,
+    SynthTrack("chill", "Lo-fi Chill", "ゆったり雑談向け", "Relaxed, good for chatting", 84,
         listOf(intArrayOf(62, 65, 69, 72), intArrayOf(67, 71, 74, 77), intArrayOf(60, 64, 67, 71), intArrayOf(57, 60, 64, 67)), Wave.SINE, intArrayOf(0, 2, 1, 3, 2, 1, 3, 2)),
-    SynthTrack("game", "Game Show", "テンション高め", 148,
+    SynthTrack("game", "Game Show", "テンション高め", "High energy", 148,
         listOf(intArrayOf(57, 60, 64), intArrayOf(53, 57, 60), intArrayOf(60, 64, 67), intArrayOf(55, 59, 62)), Wave.SAW, intArrayOf(0, 1, 2, 0, 1, 2, 1, 0)),
+    SynthTrack("jazz", "Night Lounge", "大人っぽいラウンジ", "Smooth evening lounge", 96,
+        listOf(intArrayOf(62, 65, 69, 72), intArrayOf(55, 59, 65, 69), intArrayOf(60, 64, 67, 71), intArrayOf(57, 61, 64, 67)), Wave.TRIANGLE, intArrayOf(0, 2, 3, 1, 2, 3, 1, 2)),
+    SynthTrack("snow", "Snow Bells", "冬の集まりに", "For winter parties", 112,
+        listOf(intArrayOf(65, 69, 72), intArrayOf(60, 64, 67), intArrayOf(62, 65, 69), intArrayOf(58, 62, 65)), Wave.SINE, intArrayOf(2, 1, 0, 1, 2, 2, 1, 2)),
+    SynthTrack("final", "Final Round", "終盤の追い込み", "For the last few numbers", 160,
+        listOf(intArrayOf(52, 55, 59), intArrayOf(48, 52, 55), intArrayOf(50, 54, 57), intArrayOf(47, 51, 54)), Wave.SQUARE, intArrayOf(0, 0, 2, 1, 0, 0, 1, 2)),
 )
 
 /**
