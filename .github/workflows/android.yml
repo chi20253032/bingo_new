@@ -37,7 +37,13 @@ jobs:
         if: github.event_name != 'pull_request'
         env:
           KEY: ${{ secrets.BINGO_KEYSTORE_B64 }}
+          PASSWORD: ${{ secrets.BINGO_KEYSTORE_PASSWORD }}
+          RELEASE: ${{ startsWith(github.ref, 'refs/tags/v') || inputs.release_tag != '' }}
         run: |
+          if [ "$RELEASE" = true ] && { [ -z "$KEY" ] || [ -z "$PASSWORD" ]; }; then
+            echo "::error::Set the BINGO_KEYSTORE_B64 and BINGO_KEYSTORE_PASSWORD secrets before releasing."
+            exit 1
+          fi
           if [ -n "$KEY" ]; then
             echo "$KEY" | base64 -d > "$RUNNER_TEMP/release.jks"
             echo "BINGO_KEYSTORE=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
@@ -61,5 +67,12 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ inputs.release_tag || github.ref_name }}
         run: |
-          cp app/build/outputs/apk/release/app-release.apk m3e-bingo-${TAG}.apk
-          gh release create "$TAG" m3e-bingo-${TAG}.apk --title "M3E ビンゴ $TAG" --target "$GITHUB_SHA" --notes "Android(スマホ/TV)版。Web版と相互に遊べます。"
+          APK=app/build/outputs/apk/release/app-release.apk
+          # docs/assetlinks.json holds the fingerprint of the one key releases may use.
+          WANT=$(grep -oE '([0-9A-F]{2}:){31}[0-9A-F]{2}' ../docs/assetlinks.json | tr -d : | tr A-F a-f)
+          GOT=$("$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)apksigner" verify --print-certs "$APK" | grep -m1 'certificate SHA-256' | awk '{print $NF}')
+          [ "$WANT" = "$GOT" ] || { echo "::error::Signed with an unexpected key ($GOT)"; exit 1; }
+          cp "$APK" "m3e-bingo-$TAG.apk"
+          NOTES="../docs/releases/$TAG.md"
+          [ -f "$NOTES" ] || { NOTES=notes.md; echo "Android(スマホ/TV)版。Web版と相互に遊べます。" > "$NOTES"; }
+          gh release create "$TAG" "m3e-bingo-$TAG.apk" --title "M3E ビンゴ $TAG" --target "$GITHUB_SHA" --notes-file "$NOTES"

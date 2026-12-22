@@ -1,0 +1,8 @@
+[{
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "io.github.chi20253032.bingo",
+    "sha256_cert_fingerprints": ["1F:6D:B2:FC:A2:12:1D:17:C9:AC:42:70:14:21:83:5F:E6:1C:9B:1C:30:8C:1D:A0:6D:5C:6B:9A:3E:FD:46:74"]
+  }
+}]
