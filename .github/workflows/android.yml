@@ -11,8 +11,43 @@ on:
       release_tag:
         description: 'リリースするタグ (例: v1.0.0)。空ならビルドのみ'
         required: false
+      signed_apk:
+        description: '手元で署名したAPKのパス(このブランチ内)。指定するとビルドせずに検証して公開する'
+        required: false
 jobs:
+  # Publishes an APK that was signed outside CI, so the private key never has to be stored on GitHub.
+  publish-signed:
+    if: inputs.signed_apk != ''
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - name: Verify and publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.release_tag }}
+          APK: ${{ inputs.signed_apk }}
+        run: |
+          set -euo pipefail
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::Bad tag $TAG"; exit 1; }
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)
+          WANT=$(grep -oE '([0-9A-F]{2}:){31}[0-9A-F]{2}' docs/assetlinks.json | tr -d : | tr A-F a-f)
+          GOT=$("${BT}apksigner" verify --print-certs "$APK" | grep -m1 'certificate SHA-256' | awk '{print $NF}')
+          [ "$WANT" = "$GOT" ] || { echo "::error::Signed with an unexpected key ($GOT)"; exit 1; }
+          "${BT}aapt2" dump badging "$APK" | head -1 | tee badging.txt
+          grep -q "name='io.github.chi20253032.bingo'" badging.txt
+          grep -q "versionName='${TAG#v}'" badging.txt
+          # The commit that only adds the APK is temporary; tag the source commit below it.
+          SRC=$(git rev-parse HEAD^)
+          cp "$APK" "m3e-bingo-$TAG.apk"
+          sha256sum "m3e-bingo-$TAG.apk"
+          gh release create "$TAG" "m3e-bingo-$TAG.apk" --title "M3E ビンゴ $TAG" --target "$SRC" --notes-file "docs/releases/$TAG.md"
+
   build:
+    if: "!inputs.signed_apk"
     runs-on: ubuntu-latest
     permissions:
       contents: write

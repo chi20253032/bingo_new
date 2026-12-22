@@ -22,4 +22,6 @@ cd android && ./gradlew :core:test :app:assembleDebug
   `chi20253032.github.io` リポジトリのルートに `/.well-known/assetlinks.json` が必要(未設置でも `bingo://join/CODE` は動作)。
 - 署名: 環境変数 `BINGO_KEYSTORE`(ファイル)と `BINGO_KEYSTORE_PASSWORD` があれば正式な鍵で、なければそのマシンの debug 鍵で署名する。
   CI の debug 鍵は毎回変わるため、Secrets に `BINGO_KEYSTORE_B64` / `BINGO_KEYSTORE_PASSWORD` を登録しないと、APK 同士の上書き更新はできない。
+- リリース(鍵をGitHubに置かない方法): 手元で署名したAPKだけを足したコミットを作業用ブランチに置き、「Run workflow」で `release_tag` と `signed_apk` を指定する。
+  指紋が `docs/assetlinks.json` と一致するときだけ公開される。公開後、そのコミットは取り除く。
 - 相互接続テスト: debug ビルドは `--es peerServer 10.0.2.2:9100` を付けて起動するとローカルの PeerServer を使う。
